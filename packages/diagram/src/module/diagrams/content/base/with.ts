@@ -214,6 +214,10 @@ export const withModule = ContentModule.create(
                         result.over,
                         "'start(\${lastStartValue}).bezier(50, 50, end(\${lastEndValue}), -50, -50)'"
                     )
+                    self.edits["${ConnectionToolboxEdit.SET_PATH}"] = createReplaceEdit(
+                        result.over,
+                        "path"
+                    )
                 } {
                     if (self.contents.length == 1) {
                         segment = self.contents.get(0)
@@ -250,6 +254,10 @@ export const withModule = ContentModule.create(
                     self.edits["${ConnectionToolboxEdit.CHANGE_TO_BEZIER}"] = createAddEdit(
                         callback,
                         "'over = start(0).bezier(50, 50, end(0.5), -50, -50)'"
+                    )
+                    self.edits["${ConnectionToolboxEdit.SET_PATH}"] = createAddEdit(
+                        callback,
+                        "'over = ' & path"
                     )
                 }
                 self.edits["${ConnectionToolboxEdit.ADD_LABEL}"] = createAddEdit(

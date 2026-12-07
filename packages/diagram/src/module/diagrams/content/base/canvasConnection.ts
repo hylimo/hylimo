@@ -36,7 +36,11 @@ export enum ConnectionToolboxEdit {
     /**
      * Add a label to the connection
      */
-    ADD_LABEL = "toolbox/Label/Add label"
+    ADD_LABEL = "toolbox/Label/Add label",
+    /**
+     * Set an explicit connection path (used by auto-layout)
+     */
+    SET_PATH = "autolayout/Set connection path"
 }
 
 /**
@@ -145,6 +149,11 @@ export const canvasConnectionModule = ContentModule.create(
                             target,
                             "with",
                             "'label(\\"example\\")'"
+                        )
+                        connection.edits["${ConnectionToolboxEdit.SET_PATH}"] = createAppendScopeEdit(
+                            target,
+                            "with",
+                            "'over = ' & path"
                         )
                         connection.edits["${ConnectionToolboxEdit.CHANGE_TO_BEZIER}"] = createAppendScopeEdit(
                             target,

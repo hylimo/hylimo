@@ -133,3 +133,4 @@ export * from "./module/diagrams/useCaseDiagramModule.js";
 export * from "./module/diagramModuleNames.js";
 export * from "./module/diagramModules.js";
 export * from "./diagramEngine.js";
+export * from "./autolayout/autoLayout.js";

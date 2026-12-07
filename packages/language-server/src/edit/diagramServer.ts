@@ -1,4 +1,5 @@
 import {
+    AutoLayoutAction,
     NavigateToSourceAction,
     ToolboxEditPredictionRequestAction,
     TransactionalAction,
@@ -36,6 +37,8 @@ export class DiagramServer extends SprottyDiagramServer {
             return this.diagram.handleUpdateEditorConfigAction(action);
         } else if (ToolboxEditPredictionRequestAction.is(action)) {
             void this.dispatch(await this.diagram.handleToolboxEditPredictionRequestAction(action));
+        } else if (AutoLayoutAction.is(action)) {
+            return this.diagram.handleAutoLayoutAction(action);
         } else {
             return super.handleAction(action);
         }

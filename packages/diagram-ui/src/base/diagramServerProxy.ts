@@ -1,4 +1,5 @@
 import {
+    AutoLayoutAction,
     NavigateToSourceAction,
     TransactionalAction,
     RemoteUndoAction,
@@ -30,6 +31,7 @@ export abstract class DiagramServerProxy extends SprottyDiagramServerProxy {
         registry.register(RemoteRedoAction.KIND, this);
         registry.register(UpdateEditorConfigAction.KIND, this);
         registry.register(ToolboxEditPredictionRequestAction.KIND, this);
+        registry.register(AutoLayoutAction.KIND, this);
     }
 
     protected override handleLocally(action: Action): boolean {

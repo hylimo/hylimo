@@ -21,8 +21,9 @@ import {
     Root,
     type Element
 } from "@hylimo/diagram-common";
-import type { ConnectionEdit, ToolboxEdit } from "@hylimo/diagram-protocol";
+import type { AutoLayoutOptions, ConnectionEdit, ToolboxEdit } from "@hylimo/diagram-protocol";
 import {
+    AutoLayoutAction,
     DiagramErrorAction,
     EditorConfigUpdatedAction,
     ToolboxEditPredictionRequestAction,
@@ -137,6 +138,30 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
      * Cached rendered element previews.
      */
     elementPreviews: Map<string, VNode | undefined> = new Map();
+
+    /**
+     * Current auto-layout configuration options
+     */
+    autoLayoutOptions: AutoLayoutOptions = {
+        algorithm: "layered",
+        direction: "DOWN",
+        nodeSpacing: 60,
+        layerSpacing: 80
+    };
+
+    /**
+     * Dispatches an AutoLayoutAction with the current options
+     */
+    triggerAutoLayout(): void {
+        const elementIds = this.selectedElements.size > 0 ? [...this.selectedElements] : undefined;
+        const action: AutoLayoutAction = {
+            kind: AutoLayoutAction.KIND,
+            options: { ...this.autoLayoutOptions },
+            elementIds
+        };
+        this.updateTool(ToolboxToolType.CURSOR, false);
+        void this.actionDispatcher.dispatch(action);
+    }
 
     /**
      * The scroll area of the item list in the details panel.
@@ -370,6 +395,14 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
         containerElement.appendChild(toolbox);
         containerElement.classList.add("hylimo");
         this.currentVNode = this.patcherProvider.patcher(toolbox, h("div"));
+        document.addEventListener("pointerdown", (event) => {
+            if (
+                this.toolState.toolType === ToolboxToolType.AUTOLAYOUT &&
+                !containerElement.contains(event.target as Node)
+            ) {
+                this.updateTool(ToolboxToolType.CURSOR, false);
+            }
+        });
     }
 
     /**
@@ -710,7 +743,7 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
         } else if (tool === ToolboxToolType.CONNECT) {
             return this.getCurrentConnection(this.getConnectionEdits()) != undefined;
         } else if (tool === ToolboxToolType.AUTOLAYOUT) {
-            return false;
+            return this.isValid && this.currentRoot != undefined;
         }
         return true;
     }

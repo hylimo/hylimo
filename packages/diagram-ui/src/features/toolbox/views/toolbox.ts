@@ -7,6 +7,7 @@ import type { ToolboxTool } from "../tools.js";
 import { toolboxTools } from "../tools.js";
 import { ToolboxToolType } from "../toolType.js";
 import { generateToolboxConnectDetails } from "./connection.js";
+import { generateToolboxAutolayoutDetails } from "./autolayout.js";
 import { Lock, PencilRuler, X } from "lucide";
 import { generateUpdateKeyStateActions } from "../../key-state/keyStateKeyListener.js";
 import { generateErrorDisplay } from "./error.js";
@@ -97,7 +98,7 @@ function generateToolboxDetails(context: Toolbox): VNode {
     } else if (tool === ToolboxToolType.CONNECT) {
         details = generateToolboxConnectDetails(context);
     } else if (tool === ToolboxToolType.AUTOLAYOUT) {
-        // TODO
+        details = generateToolboxAutolayoutDetails(context);
     }
     return h("div.toolbox-details", details);
 }

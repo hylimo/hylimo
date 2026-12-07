@@ -30,6 +30,7 @@
         "@hylimo/wasm-libs": "^3.0.0-alpha.2",
         "buffer": "^6.0.3",
         "dedent": "^1.7.2",
+        "elkjs": "^0.12.1",
         "fontkit": "^2.0.4",
         "linebreak": "^2.0.0",
         "p-limit": "^7.3.3",
