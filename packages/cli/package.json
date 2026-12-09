@@ -28,7 +28,7 @@
         "@hylimo/diagram-common": "^3.0.0-alpha.2",
         "@hylimo/diagram-render-pdf": "^3.0.0-alpha.2",
         "@hylimo/diagram-render-svg": "^3.0.0-alpha.2",
-        "commander": "^15.0.0"
+        "commander": "^15.1.0"
     },
     "bin": {
         "cli": "lib/index.js"

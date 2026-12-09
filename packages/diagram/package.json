@@ -30,10 +30,10 @@
         "@hylimo/wasm-libs": "^3.0.0-alpha.2",
         "buffer": "^6.0.3",
         "dedent": "^1.7.2",
-        "fontkit": "^2.0.4",
-        "linebreak": "^2.0.0",
+        "fontkit": "^3.0.0",
+        "linebreak": "^2.2.0",
         "p-limit": "^7.3.3",
-        "svgpath": "^2.6.0",
+        "svgpath": "^2.7.0",
         "transformation-matrix": "^3.1.0",
         "uuid": "^14.0.3"
     },
