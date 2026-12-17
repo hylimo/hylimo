@@ -1,14 +1,7 @@
+import type { AutoLayoutOptions } from "@hylimo/diagram-common";
 import type { Action } from "sprotty-protocol";
 
-/**
- * Options for configuring an auto-layout run
- */
-export interface AutoLayoutOptions {
-    algorithm?: string;
-    direction?: "DOWN" | "RIGHT" | "UP" | "LEFT";
-    nodeSpacing?: number;
-    layerSpacing?: number;
-}
+export type { AutoLayoutOptions } from "@hylimo/diagram-common";
 
 /**
  * Action to trigger automatic layouting and write positions back to code

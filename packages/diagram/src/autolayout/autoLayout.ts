@@ -8,9 +8,12 @@ import {
     RelativePoint
 } from "@hylimo/diagram-common";
 import { compose, rotateDEG, translate } from "transformation-matrix";
-import type { LayoutEdge, LayoutGraph, LayoutNode } from "./elkLayout.js";
+import type { LayoutEdge, LayoutGraph, LayoutNode } from "./types.js";
 
-export * from "./elkLayout.js";
+export * from "./algorithms/elkLayout.js";
+export * from "./postProcess.js";
+export * from "./registry.js";
+export * from "./types.js";
 
 class DiagramCanvasLayoutEngine extends CanvasLayoutEngine {
     private readonly parentLookup = new Map<string, string>();
@@ -39,7 +42,10 @@ class DiagramCanvasLayoutEngine extends CanvasLayoutEngine {
 /**
  * Extracts an algorithm-independent LayoutGraph from a rendered HyLiMo diagram.
  */
-export function extractLayoutGraph(diagram: BaseLayoutedDiagram): LayoutGraph {
+export function extractLayoutGraph(
+    diagram: BaseLayoutedDiagram,
+    selectedElementIds?: ReadonlySet<string>
+): LayoutGraph {
     const nodes: LayoutNode[] = [];
     const nodeIds = new Set<string>();
     const connections: CanvasConnection[] = [];
@@ -59,7 +65,8 @@ export function extractLayoutGraph(diagram: BaseLayoutedDiagram): LayoutGraph {
             } catch {
                 // Fall back to element offset if layout resolution fails
             }
-            nodes.push({ id: element.id, ...pos, width: element.width, height: element.height, parentId });
+            const pinned = selectedElementIds != undefined ? !selectedElementIds.has(element.id) : false;
+            nodes.push({ id: element.id, ...pos, width: element.width, height: element.height, parentId, pinned });
             nodeIds.add(element.id);
             nextParentId = element.id;
         } else if (CanvasConnection.isCanvasConnection(element)) {
@@ -72,6 +79,11 @@ export function extractLayoutGraph(diagram: BaseLayoutedDiagram): LayoutGraph {
     };
 
     visit(diagram.rootElement);
+
+    const containerIds = new Set(nodes.map((node) => node.parentId).filter((id): id is string => id != undefined));
+    for (const node of nodes) {
+        node.isContainer = containerIds.has(node.id);
+    }
 
     const edges: LayoutEdge[] = [];
     for (const conn of connections) {

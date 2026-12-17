@@ -3,6 +3,8 @@ export * from "./diagram/editor-config/editorConfigUpdatedAction.js";
 export * from "./diagram/editor-config/updateEditorConfigAction.js";
 export * from "./diagram/error/diagramErrorAction.js";
 export * from "./diagram/layout/autoLayoutAction.js";
+export * from "./diagram/layout/autoLayoutAlgorithmsRequestAction.js";
+export * from "./diagram/layout/autoLayoutAlgorithmsResponseAction.js";
 export * from "./diagram/navigation/navigateToSourceAction.js";
 export * from "./diagram/settings/settingsUpdatedAction.js";
 export * from "./diagram/toolbox/toolboxEditPredictionRequestAction.js";

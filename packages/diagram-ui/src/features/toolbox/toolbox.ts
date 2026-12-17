@@ -14,6 +14,8 @@ import { generateRequestId, SelectAction, SelectAllAction, SetModelAction, Updat
 import type { VNode } from "snabbdom";
 import { h } from "snabbdom";
 import {
+    type AutoLayoutAlgorithmDescriptor,
+    type AutoLayoutParams,
     CanvasConnection,
     CanvasElement,
     CanvasPoint,
@@ -21,9 +23,10 @@ import {
     Root,
     type Element
 } from "@hylimo/diagram-common";
-import type { AutoLayoutOptions, ConnectionEdit, ToolboxEdit } from "@hylimo/diagram-protocol";
+import type { ConnectionEdit, ToolboxEdit } from "@hylimo/diagram-protocol";
 import {
     AutoLayoutAction,
+    AutoLayoutAlgorithmsRequestAction,
     DiagramErrorAction,
     EditorConfigUpdatedAction,
     ToolboxEditPredictionRequestAction,
@@ -140,23 +143,105 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
     elementPreviews: Map<string, VNode | undefined> = new Map();
 
     /**
-     * Current auto-layout configuration options
+     * Available auto-layout algorithm descriptors loaded from the language server
      */
-    autoLayoutOptions: AutoLayoutOptions = {
-        algorithm: "layered",
-        direction: "DOWN",
-        nodeSpacing: 60,
-        layerSpacing: 80
-    };
+    autoLayoutAlgorithms?: AutoLayoutAlgorithmDescriptor[];
+
+    /**
+     * Currently selected auto-layout algorithm ID
+     */
+    selectedAutoLayoutAlgorithm?: string;
+
+    /**
+     * Cached parameter values per auto-layout algorithm ID
+     */
+    autoLayoutParamsByAlgorithm: Map<string, AutoLayoutParams> = new Map();
+
+    /**
+     * Whether edges should be routed during auto-layout when supported by the algorithm
+     */
+    autoLayoutRouteEdges: boolean = true;
+
+    /**
+     * Whether auto-layout algorithms are currently being fetched
+     */
+    private autoLayoutAlgorithmsLoading = false;
+
+    /**
+     * Ensures that available auto-layout algorithms have been loaded from the language server
+     */
+    ensureAutoLayoutAlgorithmsLoaded(): void {
+        if (this.autoLayoutAlgorithms != undefined || this.autoLayoutAlgorithmsLoading) {
+            return;
+        }
+        this.autoLayoutAlgorithmsLoading = true;
+        void (async () => {
+            try {
+                const request: AutoLayoutAlgorithmsRequestAction = {
+                    kind: AutoLayoutAlgorithmsRequestAction.KIND,
+                    requestId: generateRequestId()
+                };
+                const response = await this.actionDispatcher.request(request);
+                this.autoLayoutAlgorithms = response.algorithms;
+                if (
+                    this.selectedAutoLayoutAlgorithm == undefined ||
+                    !response.algorithms.some((a) => a.id === this.selectedAutoLayoutAlgorithm)
+                ) {
+                    this.selectedAutoLayoutAlgorithm = response.defaultAlgorithm;
+                }
+                this.update();
+            } catch {
+                // Allow retrying on the next open if loading fails
+            } finally {
+                this.autoLayoutAlgorithmsLoading = false;
+            }
+        })();
+    }
+
+    /**
+     * Gets or initializes the parameter map for the given algorithm descriptor
+     */
+    getAutoLayoutParams(descriptor: AutoLayoutAlgorithmDescriptor): AutoLayoutParams {
+        let params = this.autoLayoutParamsByAlgorithm.get(descriptor.id);
+        if (params == undefined) {
+            params = {};
+            for (const option of descriptor.options) {
+                params[option.key] = option.defaultValue;
+            }
+            this.autoLayoutParamsByAlgorithm.set(descriptor.id, params);
+        }
+        return params;
+    }
+
+    /**
+     * Returns the currently selected algorithm descriptor, if loaded
+     */
+    getSelectedAutoLayoutDescriptor(): AutoLayoutAlgorithmDescriptor | undefined {
+        if (this.autoLayoutAlgorithms == undefined || this.autoLayoutAlgorithms.length === 0) {
+            return undefined;
+        }
+        return (
+            this.autoLayoutAlgorithms.find((a) => a.id === this.selectedAutoLayoutAlgorithm) ??
+            this.autoLayoutAlgorithms[0]
+        );
+    }
 
     /**
      * Dispatches an AutoLayoutAction with the current options
      */
     triggerAutoLayout(): void {
+        const descriptor = this.getSelectedAutoLayoutDescriptor();
+        if (descriptor == undefined) {
+            return;
+        }
         const elementIds = this.selectedElements.size > 0 ? [...this.selectedElements] : undefined;
         const action: AutoLayoutAction = {
             kind: AutoLayoutAction.KIND,
-            options: { ...this.autoLayoutOptions },
+            options: {
+                algorithm: descriptor.id,
+                params: { ...this.getAutoLayoutParams(descriptor) },
+                routeEdges: descriptor.supportsEdgeRouting ? this.autoLayoutRouteEdges : false
+            },
             elementIds
         };
         this.updateTool(ToolboxToolType.CURSOR, false);
@@ -445,6 +530,9 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
         }
         this.toolState.toolType = tool;
         this.toolState.isLocked = locked;
+        if (tool === ToolboxToolType.AUTOLAYOUT) {
+            this.ensureAutoLayoutAlgorithmsLoaded();
+        }
         this.update();
     }
 

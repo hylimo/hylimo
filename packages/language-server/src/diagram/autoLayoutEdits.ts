@@ -24,12 +24,17 @@ export async function computeAutoLayoutEdits(
     settings: SharedSettings,
     elementIds?: string[]
 ): Promise<Edit[]> {
-    const graph = extractLayoutGraph(diagram);
+    const targetIds = elementIds != undefined ? new Set(elementIds) : undefined;
+    const graph = extractLayoutGraph(diagram, targetIds);
     if (graph.nodes.length === 0) {
         return [];
     }
-    const { nodePositions, edgeWaypoints } = await getLayoutAlgorithm(options?.algorithm).layout(graph, options);
-    const targetIds = elementIds != undefined ? new Set(elementIds) : undefined;
+    const algorithm = getLayoutAlgorithm(options?.algorithm);
+    const routeEdges = options?.routeEdges ?? algorithm.descriptor.supportsEdgeRouting ?? true;
+    const { nodePositions, edgeWaypoints } = await algorithm.layout(graph, options?.params, {
+        diagram,
+        routeEdges
+    });
     const round = (v: number): number => SharedSettings.roundToTranslationPrecision(settings, v);
 
     const plannedMoves: { nodeId: string; editTargetId: string; netDx: number; netDy: number }[] = [];
@@ -57,7 +62,7 @@ export async function computeAutoLayoutEdits(
         }
         const rangeKey = `${moveXSpec.range[0]}:${moveXSpec.range[1]}`;
         if (usedRanges.has(rangeKey)) {
-            continue; 
+            continue;
         }
         usedRanges.add(rangeKey);
         const planned = {
@@ -115,7 +120,7 @@ export async function computeAutoLayoutEdits(
         }
     }
 
-    if (edgeWaypoints != undefined) {
+    if (routeEdges && edgeWaypoints != undefined) {
         const nodeMap = new Map<string, LayoutNode>(graph.nodes.map((n) => [n.id, n]));
         const absPosCache = new Map<string, Point>();
         const getAbsPos = (id: string, visiting = new Set<string>()): Point => {

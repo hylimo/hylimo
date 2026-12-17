@@ -9,13 +9,16 @@ import {
     type TextDocumentEdit
 } from "vscode-languageserver";
 import { TransactionManager } from "../edit/transactionManager.js";
+import { DEFAULT_LAYOUT_ALGORITHM_ID, getLayoutAlgorithmDescriptors } from "@hylimo/diagram";
 import type {
     AutoLayoutAction,
+    AutoLayoutAlgorithmsRequestAction,
     NavigateToSourceAction,
     UpdateEditorConfigAction,
     ToolboxEditPredictionRequestAction
 } from "@hylimo/diagram-protocol";
 import {
+    AutoLayoutAlgorithmsResponseAction,
     DiagramErrorAction,
     UpdateEditorConfigNotification,
     PublishDocumentRevealNotification,
@@ -231,6 +234,23 @@ export class Diagram {
         return {
             kind: ToolboxEditPredictionResponseAction.KIND,
             root,
+            responseId: action.requestId
+        };
+    }
+
+    /**
+     * Handles a request for available auto-layout algorithms and their option descriptors
+     *
+     * @param action the request action
+     * @returns the response action containing algorithm descriptors and the default algorithm ID
+     */
+    handleAutoLayoutAlgorithmsRequestAction(
+        action: AutoLayoutAlgorithmsRequestAction
+    ): AutoLayoutAlgorithmsResponseAction {
+        return {
+            kind: AutoLayoutAlgorithmsResponseAction.KIND,
+            algorithms: getLayoutAlgorithmDescriptors(),
+            defaultAlgorithm: DEFAULT_LAYOUT_ALGORITHM_ID,
             responseId: action.requestId
         };
     }
