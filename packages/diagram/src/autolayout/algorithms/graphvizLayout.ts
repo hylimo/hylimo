@@ -5,7 +5,12 @@ import type {
     AutoLayoutSelectChoice,
     Point
 } from "@hylimo/diagram-common";
-import { centerLayoutResultAroundOrigin, toParentRelativeCoordinates } from "../postProcess.js";
+import {
+    centerLayoutResultAroundOrigin,
+    computeGlobalNodePositions,
+    fillMissingContainerBounds,
+    toParentRelativeCoordinates
+} from "../postProcess.js";
 import type { LayoutAlgorithm, LayoutContext, LayoutGraph, LayoutNode, LayoutResult } from "../types.js";
 
 type GraphvizEngine = "dot" | "neato" | "fdp" | "circo" | "twopi";
@@ -47,7 +52,6 @@ interface DotBuildResult {
 }
 
 const POINTS_PER_INCH = 72;
-const CONTAINER_PADDING = { top: 40, left: 20, right: 20, bottom: 20 };
 
 const DIRECTION_CHOICES: AutoLayoutSelectChoice[] = [
     { value: "TB", label: "Down" },
@@ -113,12 +117,33 @@ export class GraphvizLayoutAlgorithm implements LayoutAlgorithm {
         const graphviz = await (sharedGraphvizPromise ??= loadGraphvizInstance());
         const routeEdges = context?.routeEdges ?? true;
         const requestedSplines = parseSplines(params?.splines);
+        const supportsPinning = this.engine === "neato" || this.engine === "fdp";
+        const globalPositions = computeGlobalNodePositions(graph);
+        const pinnedLeafIds = supportsPinning
+            ? graph.nodes.filter((node) => !node.isContainer && node.pinned).map((node) => node.id)
+            : [];
 
-        let built = buildDotGraph(graph, this.engine, params, routeEdges, requestedSplines);
+        let built = buildDotGraph(
+            graph,
+            this.engine,
+            params,
+            routeEdges,
+            requestedSplines,
+            globalPositions,
+            pinnedLeafIds.length > 0
+        );
         let parsed = runGraphvizJson(graphviz, built.dot, this.engine);
 
         if (parsed == undefined && routeEdges && requestedSplines === "ortho") {
-            built = buildDotGraph(graph, this.engine, params, routeEdges, "polyline");
+            built = buildDotGraph(
+                graph,
+                this.engine,
+                params,
+                routeEdges,
+                "polyline",
+                globalPositions,
+                pinnedLeafIds.length > 0
+            );
             parsed = runGraphvizJson(graphviz, built.dot, this.engine);
         }
         if (parsed == undefined) {
@@ -157,7 +182,7 @@ export class GraphvizLayoutAlgorithm implements LayoutAlgorithm {
             }
         }
 
-        fillMissingContainerBounds(graph, nodeMap, nodePositions, layoutedSizes);
+        fillMissingContainerBounds(graph, nodePositions, layoutedSizes);
 
         const edgeWaypoints = routeEdges ? new Map<string, Point[]>() : undefined;
         if (edgeWaypoints != undefined) {
@@ -172,6 +197,28 @@ export class GraphvizLayoutAlgorithm implements LayoutAlgorithm {
                 const waypoints = parseGraphvizSpline(edge.pos);
                 if (waypoints != undefined && waypoints.length >= 2) {
                     edgeWaypoints.set(edgeId, waypoints);
+                }
+            }
+        }
+
+        // Compensate for Graphviz shifting the layout bounding box so pinned nodes stay at their original positions
+        if (supportsPinning && pinnedLeafIds.length > 0) {
+            const refId = pinnedLeafIds.find((id) => nodePositions.has(id) && globalPositions.has(id));
+            if (refId != undefined) {
+                const refGlobal = globalPositions.get(refId)!;
+                const refLaidOut = nodePositions.get(refId)!;
+                const dx = refGlobal.x - refLaidOut.x;
+                const dy = refGlobal.y - refLaidOut.y;
+                for (const [id, pos] of nodePositions.entries()) {
+                    nodePositions.set(id, { x: pos.x + dx, y: pos.y + dy });
+                }
+                if (edgeWaypoints != undefined) {
+                    for (const [edgeId, pts] of edgeWaypoints.entries()) {
+                        edgeWaypoints.set(
+                            edgeId,
+                            pts.map((p) => ({ x: p.x + dx, y: p.y + dy }))
+                        );
+                    }
                 }
             }
         }
@@ -212,9 +259,12 @@ function buildDotGraph(
     engine: GraphvizEngine,
     params: AutoLayoutParams | undefined,
     routeEdges: boolean,
-    splines: GraphvizSplines
+    splines: GraphvizSplines,
+    globalPositions: Map<string, Point>,
+    hasPinnedLeaves: boolean
 ): DotBuildResult {
     const supportsClusters = engine === "dot" || engine === "fdp";
+    const supportsPinning = engine === "neato" || engine === "fdp";
     const direction = typeof params?.direction === "string" ? params.direction : "TB";
     const nodeSpacing = typeof params?.nodeSpacing === "number" ? params.nodeSpacing : 60;
     const rankSpacing = typeof params?.rankSpacing === "number" ? params.rankSpacing : 80;
@@ -264,7 +314,7 @@ function buildDotGraph(
     if (supportsClusters) {
         graphAttrs.push("compound=true");
     }
-    if (engine !== "dot") {
+    if (engine !== "dot" && !(supportsPinning && hasPinnedLeaves)) {
         graphAttrs.push('overlap="scale"');
     }
     lines.push(`    graph [${graphAttrs.join(", ")}];`);
@@ -272,9 +322,17 @@ function buildDotGraph(
 
     const emitLeaf = (node: LayoutNode, indent: string): void => {
         const dotId = nodeToDotId.get(node.id)!;
-        lines.push(
-            `${indent}${dotId} [width=${toInches(Math.max(node.width, 1))}, height=${toInches(Math.max(node.height, 1))}];`
-        );
+        const w = Math.max(node.width, 1);
+        const h = Math.max(node.height, 1);
+        const attrs = [`width=${toInches(w)}`, `height=${toInches(h)}`];
+        if (supportsPinning && node.pinned) {
+            const gpos = globalPositions.get(node.id) ?? { x: node.x, y: node.y };
+            const cx = gpos.x + w / 2;
+            const cy = -(gpos.y + h / 2);
+            attrs.push(`pos="${toInches(cx)},${toInches(cy)}!"`);
+            attrs.push("pin=true");
+        }
+        lines.push(`${indent}${dotId} [${attrs.join(", ")}];`);
     };
 
     if (supportsClusters) {
@@ -473,63 +531,6 @@ function pushIfDistinct(target: Point[], point: Point): void {
     const prev = target[target.length - 1];
     if (prev == undefined || Math.hypot(point.x - prev.x, point.y - prev.y) > 1e-6) {
         target.push(point);
-    }
-}
-
-function fillMissingContainerBounds(
-    graph: LayoutGraph,
-    nodeMap: Map<string, LayoutNode>,
-    nodePositions: Map<string, Point>,
-    layoutedSizes: Map<string, { width: number; height: number }>
-): void {
-    const childrenByParent = new Map<string, LayoutNode[]>();
-    for (const node of graph.nodes) {
-        if (node.parentId != undefined && nodeMap.has(node.parentId)) {
-            const list = childrenByParent.get(node.parentId) ?? [];
-            list.push(node);
-            childrenByParent.set(node.parentId, list);
-        }
-    }
-
-    const getDepth = (node: LayoutNode): number => {
-        let depth = 0;
-        let current = node.parentId;
-        const visited = new Set<string>();
-        while (current != undefined && !visited.has(current)) {
-            visited.add(current);
-            depth++;
-            current = nodeMap.get(current)?.parentId;
-        }
-        return depth;
-    };
-
-    const containers = graph.nodes.filter((node) => node.isContainer).sort((a, b) => getDepth(b) - getDepth(a));
-    for (const container of containers) {
-        if (nodePositions.has(container.id)) {
-            continue;
-        }
-        let minX = Infinity;
-        let minY = Infinity;
-        let maxX = -Infinity;
-        let maxY = -Infinity;
-        for (const child of childrenByParent.get(container.id) ?? []) {
-            const pos = nodePositions.get(child.id);
-            if (pos != undefined) {
-                const size = layoutedSizes.get(child.id) ?? child;
-                minX = Math.min(minX, pos.x);
-                minY = Math.min(minY, pos.y);
-                maxX = Math.max(maxX, pos.x + size.width);
-                maxY = Math.max(maxY, pos.y + size.height);
-            }
-        }
-        if (Number.isFinite(minX)) {
-            const x = minX - CONTAINER_PADDING.left;
-            const y = minY - CONTAINER_PADDING.top;
-            const width = maxX - minX + CONTAINER_PADDING.left + CONTAINER_PADDING.right;
-            const height = maxY - minY + CONTAINER_PADDING.top + CONTAINER_PADDING.bottom;
-            nodePositions.set(container.id, { x, y });
-            layoutedSizes.set(container.id, { width, height });
-        }
     }
 }
 

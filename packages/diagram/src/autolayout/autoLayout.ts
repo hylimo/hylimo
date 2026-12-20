@@ -13,6 +13,7 @@ import type { LayoutEdge, LayoutGraph, LayoutNode } from "./types.js";
 export * from "./algorithms/dagreLayout.js";
 export * from "./algorithms/elkLayout.js";
 export * from "./algorithms/graphvizLayout.js";
+export * from "./algorithms/webcolaLayout.js";
 export * from "./postProcess.js";
 export * from "./registry.js";
 export * from "./types.js";

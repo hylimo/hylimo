@@ -1,4 +1,100 @@
-import type { LayoutGraph, LayoutResult } from "./types.js";
+import type { Point } from "@hylimo/diagram-common";
+import type { LayoutGraph, LayoutNode, LayoutResult } from "./types.js";
+
+/**
+ * Computes global (root-relative) top-left positions for all nodes in a parent-relative layout graph.
+ * When `positions` is provided, overrides node coordinates for any node IDs present in that map.
+ */
+export function computeGlobalNodePositions(
+    graph: LayoutGraph,
+    positions?: ReadonlyMap<string, Point>
+): Map<string, Point> {
+    const nodeMap = new Map<string, LayoutNode>(graph.nodes.map((node) => [node.id, node]));
+    const cache = new Map<string, Point>();
+    const resolve = (id: string, visiting: Set<string>): Point => {
+        const cached = cache.get(id);
+        if (cached != undefined) {
+            return cached;
+        }
+        const node = nodeMap.get(id);
+        if (node == undefined || visiting.has(id)) {
+            return { x: 0, y: 0 };
+        }
+        const nextVisiting = new Set(visiting).add(id);
+        const pos = positions?.get(id) ?? node;
+        const parentPos = node.parentId != undefined ? resolve(node.parentId, nextVisiting) : { x: 0, y: 0 };
+        const globalPos = { x: pos.x + parentPos.x, y: pos.y + parentPos.y };
+        cache.set(id, globalPos);
+        return globalPos;
+    };
+    for (const node of graph.nodes) {
+        resolve(node.id, new Set());
+    }
+    return cache;
+}
+
+const DEFAULT_CONTAINER_PADDING = { top: 40, left: 20, right: 20, bottom: 20 };
+
+/**
+ * Computes fallback global bounds bottom-up for container nodes that have no laid-out bounds yet.
+ */
+export function fillMissingContainerBounds(
+    graph: LayoutGraph,
+    nodePositions: Map<string, Point>,
+    layoutedSizes: Map<string, { width: number; height: number }>,
+    padding: { top: number; left: number; right: number; bottom: number } = DEFAULT_CONTAINER_PADDING
+): void {
+    const nodeMap = new Map<string, LayoutNode>(graph.nodes.map((node) => [node.id, node]));
+    const childrenByParent = new Map<string, LayoutNode[]>();
+    for (const node of graph.nodes) {
+        if (node.parentId != undefined && nodeMap.has(node.parentId)) {
+            const list = childrenByParent.get(node.parentId) ?? [];
+            list.push(node);
+            childrenByParent.set(node.parentId, list);
+        }
+    }
+
+    const getDepth = (node: LayoutNode): number => {
+        let depth = 0;
+        let current = node.parentId;
+        const visited = new Set<string>();
+        while (current != undefined && !visited.has(current)) {
+            visited.add(current);
+            depth++;
+            current = nodeMap.get(current)?.parentId;
+        }
+        return depth;
+    };
+
+    const containers = graph.nodes.filter((node) => node.isContainer).sort((a, b) => getDepth(b) - getDepth(a));
+    for (const container of containers) {
+        if (nodePositions.has(container.id)) {
+            continue;
+        }
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        for (const child of childrenByParent.get(container.id) ?? []) {
+            const pos = nodePositions.get(child.id);
+            if (pos != undefined) {
+                const size = layoutedSizes.get(child.id) ?? child;
+                minX = Math.min(minX, pos.x);
+                minY = Math.min(minY, pos.y);
+                maxX = Math.max(maxX, pos.x + size.width);
+                maxY = Math.max(maxY, pos.y + size.height);
+            }
+        }
+        if (Number.isFinite(minX)) {
+            const x = minX - padding.left;
+            const y = minY - padding.top;
+            const width = maxX - minX + padding.left + padding.right;
+            const height = maxY - minY + padding.top + padding.bottom;
+            nodePositions.set(container.id, { x, y });
+            layoutedSizes.set(container.id, { width, height });
+        }
+    }
+}
 
 /**
  * Converts global (root-relative) node positions and intra-container edge waypoints into parent-relative coordinates.
@@ -43,6 +139,9 @@ export function centerLayoutResultAroundOrigin(
     result: LayoutResult,
     nodeSizes?: ReadonlyMap<string, { width: number; height: number }>
 ): void {
+    if (graph.nodes.some((node) => node.pinned)) {
+        return;
+    }
     const topLevelNodes = graph.nodes.filter((node) => node.parentId == undefined);
     let minX = Infinity;
     let minY = Infinity;

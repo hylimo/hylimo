@@ -1,4 +1,5 @@
 import {
+    computeGlobalNodePositions,
     ConnectionToolboxEdit,
     extractLayoutGraph,
     formatConnectionPath,
@@ -122,23 +123,7 @@ export async function computeAutoLayoutEdits(
 
     if (routeEdges && edgeWaypoints != undefined) {
         const nodeMap = new Map<string, LayoutNode>(graph.nodes.map((n) => [n.id, n]));
-        const absPosCache = new Map<string, Point>();
-        const getAbsPos = (id: string, visiting = new Set<string>()): Point => {
-            const cached = absPosCache.get(id);
-            if (cached != undefined) {
-                return cached;
-            }
-            const node = nodeMap.get(id);
-            if (node == undefined || visiting.has(id)) {
-                return Point.ORIGIN;
-            }
-            const pos = nodePositions.get(id) ?? node;
-            const parentPos =
-                node.parentId != undefined ? getAbsPos(node.parentId, new Set(visiting).add(id)) : Point.ORIGIN;
-            const abs = { x: pos.x + parentPos.x, y: pos.y + parentPos.y };
-            absPosCache.set(id, abs);
-            return abs;
-        };
+        const absPositions = computeGlobalNodePositions(graph, nodePositions);
 
         const usedEdgeRanges = new Set<string>();
         for (const edge of graph.edges) {
@@ -169,10 +154,10 @@ export async function computeAutoLayoutEdits(
             }
             const lca =
                 sourceNode.parentId != undefined && sourceNode.parentId === targetNode.parentId
-                    ? getAbsPos(sourceNode.parentId)
+                    ? (absPositions.get(sourceNode.parentId) ?? Point.ORIGIN)
                     : Point.ORIGIN;
-            const sourceAbs = getAbsPos(sourceNode.id);
-            const targetAbs = getAbsPos(targetNode.id);
+            const sourceAbs = absPositions.get(sourceNode.id) ?? Point.ORIGIN;
+            const targetAbs = absPositions.get(targetNode.id) ?? Point.ORIGIN;
             const path = formatConnectionPath(
                 waypoints,
                 sourceEl,
