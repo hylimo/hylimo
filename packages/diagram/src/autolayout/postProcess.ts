@@ -1,6 +1,41 @@
 import type { LayoutGraph, LayoutResult } from "./types.js";
 
 /**
+ * Converts global (root-relative) node positions and intra-container edge waypoints into parent-relative coordinates.
+ */
+export function toParentRelativeCoordinates(graph: LayoutGraph, result: LayoutResult): void {
+    const globalPositions = new Map(result.nodePositions);
+    for (const node of graph.nodes) {
+        if (node.parentId == undefined) {
+            continue;
+        }
+        const pos = globalPositions.get(node.id);
+        const parentPos = globalPositions.get(node.parentId);
+        if (pos != undefined && parentPos != undefined) {
+            result.nodePositions.set(node.id, { x: pos.x - parentPos.x, y: pos.y - parentPos.y });
+        }
+    }
+    if (result.edgeWaypoints != undefined) {
+        const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+        for (const edge of graph.edges) {
+            const source = nodeMap.get(edge.sourceId);
+            const target = nodeMap.get(edge.targetId);
+            if (source?.parentId == undefined || source.parentId !== target?.parentId) {
+                continue;
+            }
+            const parentPos = globalPositions.get(source.parentId);
+            const waypoints = result.edgeWaypoints.get(edge.id);
+            if (parentPos != undefined && waypoints != undefined) {
+                result.edgeWaypoints.set(
+                    edge.id,
+                    waypoints.map((p) => ({ x: p.x - parentPos.x, y: p.y - parentPos.y }))
+                );
+            }
+        }
+    }
+}
+
+/**
  * Centers top-level nodes and non-intra-container edge waypoints around the origin (0, 0).
  */
 export function centerLayoutResultAroundOrigin(

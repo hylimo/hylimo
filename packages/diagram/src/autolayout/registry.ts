@@ -1,4 +1,5 @@
 import type { AutoLayoutAlgorithmDescriptor } from "@hylimo/diagram-common";
+import { createDagreLayoutAlgorithms } from "./algorithms/dagreLayout.js";
 import { createElkLayoutAlgorithms } from "./algorithms/elkLayout.js";
 import type { LayoutAlgorithm } from "./types.js";
 
@@ -43,6 +44,7 @@ export class LayoutAlgorithmRegistry {
 
 export const defaultLayoutAlgorithmRegistry = new LayoutAlgorithmRegistry(DEFAULT_LAYOUT_ALGORITHM_ID);
 defaultLayoutAlgorithmRegistry.registerAll(createElkLayoutAlgorithms());
+defaultLayoutAlgorithmRegistry.registerAll(createDagreLayoutAlgorithms());
 
 export function registerLayoutAlgorithm(algorithm: LayoutAlgorithm): void {
     defaultLayoutAlgorithmRegistry.register(algorithm);

@@ -10,6 +10,7 @@ import {
 import { compose, rotateDEG, translate } from "transformation-matrix";
 import type { LayoutEdge, LayoutGraph, LayoutNode } from "./types.js";
 
+export * from "./algorithms/dagreLayout.js";
 export * from "./algorithms/elkLayout.js";
 export * from "./postProcess.js";
 export * from "./registry.js";
