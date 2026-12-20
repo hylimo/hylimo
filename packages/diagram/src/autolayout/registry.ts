@@ -1,6 +1,7 @@
 import type { AutoLayoutAlgorithmDescriptor } from "@hylimo/diagram-common";
 import { createDagreLayoutAlgorithms } from "./algorithms/dagreLayout.js";
 import { createElkLayoutAlgorithms } from "./algorithms/elkLayout.js";
+import { createGraphvizLayoutAlgorithms } from "./algorithms/graphvizLayout.js";
 import type { LayoutAlgorithm } from "./types.js";
 
 export const DEFAULT_LAYOUT_ALGORITHM_ID = "elk/layered";
@@ -45,6 +46,7 @@ export class LayoutAlgorithmRegistry {
 export const defaultLayoutAlgorithmRegistry = new LayoutAlgorithmRegistry(DEFAULT_LAYOUT_ALGORITHM_ID);
 defaultLayoutAlgorithmRegistry.registerAll(createElkLayoutAlgorithms());
 defaultLayoutAlgorithmRegistry.registerAll(createDagreLayoutAlgorithms());
+defaultLayoutAlgorithmRegistry.registerAll(createGraphvizLayoutAlgorithms());
 
 export function registerLayoutAlgorithm(algorithm: LayoutAlgorithm): void {
     defaultLayoutAlgorithmRegistry.register(algorithm);
