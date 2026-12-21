@@ -39,6 +39,11 @@ export const portsModule = ContentModule.create(
                                             contents = list(shape(shape = scope.defaultShapes.rect, class = list("port"))),
                                             pos = canvasScope.lpos(element, pos)
                                         )
+                                        portElement._layoutClassification = [
+                                            type = "attachment",
+                                            owner = element,
+                                            placement = "border"
+                                        ]
                                         portElement.pos.class = list("port-pos")
                                         
                                         result = []

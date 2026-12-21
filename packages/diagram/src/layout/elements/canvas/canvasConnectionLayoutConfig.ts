@@ -66,9 +66,11 @@ export class CanvasConnectionLayoutConfig extends EditableCanvasContentLayoutCon
         if (!layout.isChildElement(element.parent!, layout.layoutElementLookup.get(start)!)) {
             throw new Error("The start of a canvas connection must be part of the same canvas or a sub-canvas");
         }
+        const layoutClassification = this.extractLayoutClassification(layout, element);
         const result: CanvasConnection = {
             id,
             type: CanvasConnection.TYPE,
+            ...(layoutClassification != undefined ? { layoutClassification } : {}),
             start,
             children: contents
                 .filter((content) => content.layoutConfig.type != Marker.TYPE)

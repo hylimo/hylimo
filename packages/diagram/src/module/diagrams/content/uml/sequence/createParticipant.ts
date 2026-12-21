@@ -113,6 +113,7 @@ export const createParticipantMoule = ContentModule.create(
                                 scope,
                                 lineType = "line"
                             )
+                            participantElement.lifeline._layoutClassification = [type = "decorative"]
                             participantElement.activeActivityIndicators = list()
 
                             scope.internal.sequenceDiagramParticipants += participantElement

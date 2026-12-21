@@ -75,6 +75,10 @@ export const providesAndRequiresModule = ContentModule.create(
                                                 )
                                             }
                                         )
+                                        interfaceConnection._layoutClassification = [
+                                            type = "interface",
+                                            kind = "provided"
+                                        ]
                                         interfaceConnection.contents[0]._verticalPos = 1
                                         if(name != null) {
                                             if(isString(name)) {
@@ -90,6 +94,7 @@ export const providesAndRequiresModule = ContentModule.create(
                                                 class = list("label-element"),
                                                 pos = nameLabelPos
                                             )
+                                            nameLabel._layoutClassification = [type = "label", owner = interfaceConnection]
                                             scope.internal.registerCanvasContent(nameLabel, interfaceArgs, interfaceConnection.canvasScope)
                                         }
                                         interfaceConnection
@@ -160,6 +165,10 @@ export const providesAndRequiresModule = ContentModule.create(
                                                 )
                                             }
                                         )
+                                        interfaceConnection._layoutClassification = [
+                                            type = "interface",
+                                            kind = "required"
+                                        ]
                                         interfaceConnection.contents[0]._verticalPos = 1
                                         if(name != null) {
                                             if(isString(name)) {
@@ -175,6 +184,7 @@ export const providesAndRequiresModule = ContentModule.create(
                                                 class = list("label-element"),
                                                 pos = nameLabelPos
                                             )
+                                            nameLabel._layoutClassification = [type = "label", owner = interfaceConnection]
                                             scope.internal.registerCanvasContent(nameLabel, interfaceArgs, interfaceConnection.canvasScope)
                                         }
                                         interfaceConnection

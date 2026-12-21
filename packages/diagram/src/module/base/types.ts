@@ -1,10 +1,16 @@
 import type { Type } from "@hylimo/core";
-import { listType, literal, namedType, objectType, or, stringType } from "@hylimo/core";
+import { listType, literal, namedType, objectType, optional, or, stringType } from "@hylimo/core";
 import {
     AbsolutePoint,
+    AttachmentClassification,
     Canvas,
     CanvasConnection,
     CanvasElement,
+    DecorativeClassification,
+    InterfaceClassification,
+    LAYOUT_ATTACHMENT_PLACEMENTS,
+    LAYOUT_INTERFACE_KINDS,
+    LabelClassification,
     LinePoint,
     Path,
     RelativePoint,
@@ -60,3 +66,32 @@ export const shapeContentType = elementType(Canvas.TYPE, Text.TYPE, "shape", Pat
  * Type for either a string or a list of span elements
  */
 export const stringOrSpanListType = or(stringType, listType(elementType("span")));
+
+/**
+ * Type for optional internal layout classification metadata on canvas elements and connections
+ */
+export const layoutClassificationType = namedType(
+    or(
+        objectType(
+            new Map<string, Type>([
+                ["type", literal(AttachmentClassification.TYPE)],
+                ["owner", optional(canvasContentType)],
+                ["placement", or(...LAYOUT_ATTACHMENT_PLACEMENTS.map((placement) => literal(placement)))]
+            ])
+        ),
+        objectType(
+            new Map<string, Type>([
+                ["type", literal(LabelClassification.TYPE)],
+                ["owner", optional(canvasContentType)]
+            ])
+        ),
+        objectType(
+            new Map<string, Type>([
+                ["type", literal(InterfaceClassification.TYPE)],
+                ["kind", or(...LAYOUT_INTERFACE_KINDS.map((kind) => literal(kind)))]
+            ])
+        ),
+        objectType(new Map<string, Type>([["type", literal(DecorativeClassification.TYPE)]]))
+    ),
+    "LayoutClassification"
+);

@@ -121,6 +121,7 @@ export const swimlanesModule = ContentModule.create(
                             canvasScope,
                             lineType = "line"
                         )
+                        previousLane.separator._layoutClassification = [type = "decorative"]
                     }
                     previousLane = laneElement
 

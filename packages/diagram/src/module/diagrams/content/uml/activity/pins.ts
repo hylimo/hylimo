@@ -56,6 +56,11 @@ export const pinsModule = ContentModule.create(
                                             ),
                                             pos = canvasScope.lpos(element, pos)
                                         )
+                                        pinElement._layoutClassification = [
+                                            type = "attachment",
+                                            owner = element,
+                                            placement = "outside"
+                                        ]
                                         pinElement.pos.class = list("pin-pos")
                                         scope.internal.registerCanvasElement(pinElement, pinArgs, canvasScope)
 
@@ -86,6 +91,7 @@ export const pinsModule = ContentModule.create(
                                                 class = list("label-element", "pin-label-element", "pin-label-element-" + side),
                                                 pos = nameLabelPos
                                             )
+                                            nameLabel._layoutClassification = [type = "label", owner = pinElement]
                                             scope.internal.registerCanvasContent(nameLabel, pinArgs, canvasScope)
                                         }
 

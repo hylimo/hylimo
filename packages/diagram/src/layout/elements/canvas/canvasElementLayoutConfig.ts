@@ -99,9 +99,11 @@ export class CanvasElementLayoutConfig extends EditableCanvasContentLayoutConfig
         const padding = extractPadding(element.styles);
         const contentPosition = addPaddingToPosition({ x: dx, y: dy }, padding);
         const contentSize = removePadding(size, padding);
+        const layoutClassification = this.extractLayoutClassification(layout, element);
         const result: CanvasElement = {
             id,
             type: CanvasElement.TYPE,
+            ...(layoutClassification != undefined ? { layoutClassification } : {}),
             ...size,
             dx,
             dy,

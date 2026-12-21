@@ -188,6 +188,7 @@ export const withModule = ContentModule.create(
                             pos = self.canvasScope.lpos(self, pos, distance),
                             class = list("label-element")
                         )
+                        labelCanvasElement._layoutClassification = [type = "label", owner = self]
                         scope.internal.registerCanvasElement(labelCanvasElement, args, self.canvasScope)
                         labelCanvasElement.rotation = rotation
                         labelCanvasElement
@@ -280,6 +281,7 @@ export const withModule = ContentModule.create(
                             pos = self.canvasScope.rpos(self, x, y),
                             class = list("label-element")
                         )
+                        labelCanvasElement._layoutClassification = [type = "label", owner = self]
                         scope.internal.registerCanvasElement(labelCanvasElement, args, self.canvasScope)
                         labelCanvasElement.rotation = rotation
                         labelCanvasElement

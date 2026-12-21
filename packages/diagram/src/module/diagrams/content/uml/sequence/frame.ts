@@ -42,6 +42,7 @@ export const sequenceDiagramFrameModule = ContentModule.create(
                         scope,
                         lineType = "line"
                     )
+                    separatingLine._layoutClassification = [type = "decorative"]
                     fragment.line = separatingLine
                 }
 
@@ -52,6 +53,7 @@ export const sequenceDiagramFrameModule = ContentModule.create(
                     )
                     
                     label.pos = scope.rpos(labelReferencePos, labelMarginWithDefault, fragmentOffset)
+                    label._layoutClassification = [type = "label", owner = labelReferencePos]
                     
                     label.pos.edits["${DefaultEditTypes.MOVE_X}"] = createAdditiveEdit(
                         labelMargin,
@@ -115,6 +117,7 @@ export const sequenceDiagramFrameModule = ContentModule.create(
                             class = list("fragment-name-element")
                         )
                         nameElement.pos = topLeftPos
+                        nameElement._layoutClassification = [type = "label", owner = topLeftPos]
                         scope.internal.registerCanvasElement(nameElement, args, args.self)
 
                         this.topMiddlePos = scope.rpos(scope.lpos(nameElement, 0.875), topLeftPos)
@@ -275,6 +278,7 @@ export const sequenceDiagramFrameModule = ContentModule.create(
                             args.self,
                             lineType = "line"
                         )
+                        frameBorder._layoutClassification = [type = "decorative"]
                         frameBorder.contents = list()
                         frameBorder.contents.add(canvasLineSegment(end = topRightPos))
                         frameBorder.contents.add(canvasLineSegment(end = bottomRightPos))
