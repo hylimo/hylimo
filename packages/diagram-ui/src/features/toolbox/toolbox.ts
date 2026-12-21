@@ -163,6 +163,18 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
     autoLayoutRouteEdges: boolean = true;
 
     /**
+     * Key of the currently expanded auto-layout dropdown ("__algorithm__" or an option key), if any
+     */
+    openAutoLayoutSelectKey?: string;
+
+    /**
+     * Number of currently selected diagram elements
+     */
+    get selectedElementCount(): number {
+        return this.selectedElements.size;
+    }
+
+    /**
      * Whether auto-layout algorithms are currently being fetched
      */
     private autoLayoutAlgorithmsLoading = false;
@@ -244,6 +256,7 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
             },
             elementIds
         };
+        this.openAutoLayoutSelectKey = undefined;
         this.updateTool(ToolboxToolType.CURSOR, false);
         void this.actionDispatcher.dispatch(action);
     }
@@ -532,6 +545,8 @@ export class Toolbox extends AbstractUIExtension implements IActionHandler, Conn
         this.toolState.isLocked = locked;
         if (tool === ToolboxToolType.AUTOLAYOUT) {
             this.ensureAutoLayoutAlgorithmsLoaded();
+        } else {
+            this.openAutoLayoutSelectKey = undefined;
         }
         this.update();
     }

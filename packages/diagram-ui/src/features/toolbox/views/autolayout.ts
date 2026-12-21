@@ -7,106 +7,124 @@ import type {
 } from "@hylimo/diagram-common";
 import type { VNode } from "snabbdom";
 import { h } from "snabbdom";
+import { Check, ChevronDown, WandSparkles } from "lucide";
 import type { Toolbox } from "../toolbox.js";
+import { generateIcon } from "./icon.js";
+import { generateScrollView } from "./scrollView.js";
+
+const ALGORITHM_SELECT_KEY = "__algorithm__";
 
 /**
- * Generates the toolbox details UI for the auto-layout tool.
+ * Generates the toolbox details UI for the auto-layout tool using HyLiMo's native toolbox styling.
  */
 export function generateToolboxAutolayoutDetails(context: Toolbox): VNode[] {
     const algorithms = context.autoLayoutAlgorithms;
     if (algorithms == undefined) {
         context.ensureAutoLayoutAlgorithmsLoaded();
-        return [panelWrapper([titleNode(), h("div", "Loading algorithms...")])];
+        return [
+            h("div.toolbox-details-header.autolayout-header", [h("div.autolayout-status", "Loading algorithms...")])
+        ];
     }
 
     const active = context.getSelectedAutoLayoutDescriptor();
     if (active == undefined) {
-        return [panelWrapper([titleNode(), h("div", "No layout algorithms available.")])];
+        return [
+            h("div.toolbox-details-header.autolayout-header", [
+                h("div.autolayout-status", "No layout algorithms available.")
+            ])
+        ];
+    }
+
+    const isAlgorithmOpen = context.openAutoLayoutSelectKey === ALGORITHM_SELECT_KEY;
+    const header = h("div.toolbox-details-header.autolayout-header", [
+        algorithmTrigger(context, active, isAlgorithmOpen)
+    ]);
+
+    if (isAlgorithmOpen) {
+        return [
+            header,
+            generateScrollView(
+                context.detailsScrollArea,
+                "div.items.autolayout-algorithm-list",
+                algorithmGroups(context, algorithms, active.id)
+            )
+        ];
     }
 
     const params = context.getAutoLayoutParams(active);
-    const children: VNode[] = [
-        titleNode(),
-        algorithmSelectRow(algorithms, active.id, (id) => {
-            context.selectedAutoLayoutAlgorithm = id;
-            context.update();
-        }),
-        ...active.options.map((option) => renderOptionRow(option, params, () => context.update()))
-    ];
+    const optionNodes: VNode[] = active.options.map((option) => renderOption(context, option, params));
 
     if (active.supportsEdgeRouting) {
-        children.push(
-            checkboxRow("Route Edges", context.autoLayoutRouteEdges, (checked) => {
+        optionNodes.push(
+            renderSwitchRow("Route Edges", context.autoLayoutRouteEdges, (checked) => {
                 context.autoLayoutRouteEdges = checked;
                 context.update();
             })
         );
     }
 
-    children.push(
+    const selectionCount = context.selectedElementCount;
+    const applyLabel = selectionCount > 0 ? `Apply to Selection (${selectionCount})` : "Apply Auto Layout";
+    const footer = h("div.autolayout-footer", [
         h(
-            "button",
+            "button.autolayout-apply-button",
             {
-                style: { marginTop: "4px", padding: "6px 10px", cursor: "pointer", fontWeight: "600" },
-                on: { click: () => context.triggerAutoLayout() }
+                attrs: {
+                    type: "button",
+                    disabled: !context.isValid
+                },
+                on: {
+                    click: () => context.triggerAutoLayout()
+                }
             },
-            "Apply Auto Layout"
+            applyLabel
         )
-    );
+    ]);
 
-    return [panelWrapper(children)];
+    return [
+        header,
+        ...(optionNodes.length > 0
+            ? [generateScrollView(context.detailsScrollArea, "div.items.autolayout-options", optionNodes)]
+            : []),
+        footer
+    ];
 }
 
-function panelWrapper(children: VNode[]): VNode {
+function algorithmTrigger(context: Toolbox, active: AutoLayoutAlgorithmDescriptor, isOpen: boolean): VNode {
     return h(
-        "div.autolayout-panel",
+        "button.selectable-input.autolayout-select-trigger",
         {
-            style: {
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px",
-                padding: "8px",
-                minWidth: "220px",
-                fontSize: "12px"
+            attrs: {
+                type: "button",
+                "aria-expanded": String(isOpen),
+                title: active.description ?? `${active.group} - ${active.label}`
+            },
+            class: {
+                open: isOpen
+            },
+            on: {
+                click: () => {
+                    context.openAutoLayoutSelectKey = isOpen ? undefined : ALGORITHM_SELECT_KEY;
+                    context.update();
+                },
+                keydown: (event: KeyboardEvent) => {
+                    if (event.key === "Escape" && isOpen) {
+                        context.openAutoLayoutSelectKey = undefined;
+                        context.update();
+                    }
+                }
             }
         },
-        children
+        [
+            generateIcon(WandSparkles),
+            h("span.autolayout-algorithm-label", active.label),
+            h("span.autolayout-algorithm-group", active.group),
+            generateIcon(ChevronDown, isOpen ? ["chevron", "open"] : ["chevron"])
+        ]
     );
 }
 
-function titleNode(): VNode {
-    return h("div", { style: { fontWeight: "600" } }, "Auto Layout");
-}
-
-function optionRow(label: string, control: VNode): VNode {
-    return h(
-        "label",
-        { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" } },
-        [h("span", label), control]
-    );
-}
-
-function optionNode(value: string, label: string, selected: boolean): VNode {
-    return h("option", { props: { value, selected } }, label);
-}
-
-function selectControl(value: string, options: VNode[], onChange: (value: string) => void): VNode {
-    return h(
-        "select",
-        {
-            style: { width: "115px" },
-            props: { value },
-            on: { change: (event: Event) => onChange((event.target as HTMLSelectElement).value) }
-        },
-        options
-    );
-}
-
-function algorithmSelectRow(
-    algorithms: AutoLayoutAlgorithmDescriptor[],
-    selectedId: string,
-    onChange: (id: string) => void
-): VNode {
+function algorithmGroups(context: Toolbox, algorithms: AutoLayoutAlgorithmDescriptor[], selectedId: string): VNode[] {
     const groups = new Map<string, AutoLayoutAlgorithmDescriptor[]>();
     for (const alg of algorithms) {
         const list = groups.get(alg.group) ?? [];
@@ -114,97 +132,210 @@ function algorithmSelectRow(
         groups.set(alg.group, list);
     }
 
-    const optionsOrGroups: VNode[] =
-        groups.size <= 1
-            ? algorithms.map((alg) => optionNode(alg.id, alg.label, alg.id === selectedId))
-            : [...groups.entries()].map(([groupName, groupAlgorithms]) =>
-                  h(
-                      "optgroup",
-                      { attrs: { label: groupName } },
-                      groupAlgorithms.map((alg) => optionNode(alg.id, alg.label, alg.id === selectedId))
-                  )
-              );
-
-    return optionRow("Algorithm", selectControl(selectedId, optionsOrGroups, onChange));
+    return [...groups.entries()].map(([groupName, groupAlgorithms]) =>
+        h("div.group", [
+            h("div.group-header", groupName),
+            ...groupAlgorithms.map((alg) => {
+                const selected = alg.id === selectedId;
+                return h(
+                    "button.item.autolayout-choice-item",
+                    {
+                        attrs: {
+                            type: "button",
+                            ...(alg.description != undefined ? { title: alg.description } : {})
+                        },
+                        class: {
+                            selected
+                        },
+                        on: {
+                            click: () => {
+                                context.selectedAutoLayoutAlgorithm = alg.id;
+                                context.openAutoLayoutSelectKey = undefined;
+                                context.update();
+                            }
+                        }
+                    },
+                    [h("span", alg.label), ...(selected ? [generateIcon(Check, ["check-icon"])] : [])]
+                );
+            })
+        ])
+    );
 }
 
-function renderOptionRow(option: AutoLayoutOptionDefinition, params: AutoLayoutParams, onUpdate: () => void): VNode {
+function renderOption(context: Toolbox, option: AutoLayoutOptionDefinition, params: AutoLayoutParams): VNode {
     const current = params[option.key];
     if (option.type === "select") {
         const value = typeof current === "string" ? current : option.defaultValue;
-        return selectRow(option.label, value, option.choices, (val) => {
-            params[option.key] = val;
-            onUpdate();
-        });
+        return renderSelectOption(
+            context,
+            option.key,
+            option.label,
+            value,
+            option.choices,
+            option.description,
+            (val) => {
+                params[option.key] = val;
+                context.openAutoLayoutSelectKey = undefined;
+                context.update();
+            }
+        );
     }
     if (option.type === "number") {
         const value = typeof current === "number" ? current : option.defaultValue;
-        return numberRow(option.label, value, option, (val) => {
+        return renderNumberRow(option.label, value, option, option.description, (val) => {
             params[option.key] = val;
         });
     }
     const checked = typeof current === "boolean" ? current : option.defaultValue;
-    return checkboxRow(option.label, checked, (val) => {
-        params[option.key] = val;
-        onUpdate();
-    });
+    return renderSwitchRow(
+        option.label,
+        checked,
+        (val) => {
+            params[option.key] = val;
+            context.update();
+        },
+        option.description
+    );
 }
 
-function selectRow(
+function renderSelectOption(
+    context: Toolbox,
+    optionKey: string,
     label: string,
     value: string,
     choices: AutoLayoutSelectChoice[],
-    onChange: (value: string) => void
+    description: string | undefined,
+    onSelect: (value: string) => void
 ): VNode {
-    return optionRow(
-        label,
-        selectControl(
-            value,
-            choices.map((choice) => optionNode(choice.value, choice.label, choice.value === value)),
-            onChange
-        )
-    );
-}
-
-function numberRow(
-    label: string,
-    value: number,
-    option: Pick<AutoLayoutNumberOption, "min" | "max" | "step">,
-    onChange: (value: number) => void
-): VNode {
-    return optionRow(
-        label,
-        h("input", {
-            style: { width: "64px" },
-            props: {
-                type: "number",
-                min: option.min != undefined ? String(option.min) : undefined,
-                max: option.max != undefined ? String(option.max) : undefined,
-                step: option.step != undefined ? String(option.step) : "1",
-                value: String(value)
+    const isOpen = context.openAutoLayoutSelectKey === optionKey;
+    const selectedChoice = choices.find((choice) => choice.value === value);
+    const trigger = h(
+        "button.selectable-input.autolayout-select-trigger.autolayout-option-select",
+        {
+            attrs: {
+                type: "button",
+                "aria-expanded": String(isOpen)
+            },
+            class: {
+                open: isOpen
             },
             on: {
-                change: (event: Event) => {
-                    const parsed = Number((event.target as HTMLInputElement).value);
-                    if (
-                        Number.isFinite(parsed) &&
-                        (option.min == undefined || parsed >= option.min) &&
-                        (option.max == undefined || parsed <= option.max)
-                    ) {
-                        onChange(parsed);
+                click: () => {
+                    context.openAutoLayoutSelectKey = isOpen ? undefined : optionKey;
+                    context.update();
+                },
+                keydown: (event: KeyboardEvent) => {
+                    if (event.key === "Escape" && isOpen) {
+                        context.openAutoLayoutSelectKey = undefined;
+                        context.update();
                     }
                 }
             }
-        })
+        },
+        [
+            h("span", selectedChoice?.label ?? value),
+            generateIcon(ChevronDown, isOpen ? ["chevron", "open"] : ["chevron"])
+        ]
     );
+
+    const children: VNode[] = [
+        h("div.autolayout-row", [h("span.autolayout-option-label", titleAttr(description), label), trigger])
+    ];
+
+    if (isOpen) {
+        children.push(
+            h(
+                "div.autolayout-select-list",
+                choices.map((choice) => {
+                    const selected = choice.value === value;
+                    return h(
+                        "button.item.autolayout-choice-item",
+                        {
+                            attrs: {
+                                type: "button"
+                            },
+                            class: {
+                                selected
+                            },
+                            on: {
+                                click: () => onSelect(choice.value)
+                            }
+                        },
+                        [h("span", choice.label), ...(selected ? [generateIcon(Check, ["check-icon"])] : [])]
+                    );
+                })
+            )
+        );
+    }
+
+    return h("div.autolayout-option-block", children);
 }
 
-function checkboxRow(label: string, checked: boolean, onChange: (checked: boolean) => void): VNode {
-    return optionRow(
-        label,
-        h("input", {
-            props: { type: "checkbox", checked },
-            on: { change: (event: Event) => onChange((event.target as HTMLInputElement).checked) }
-        })
-    );
+function renderNumberRow(
+    label: string,
+    value: number,
+    option: Pick<AutoLayoutNumberOption, "min" | "max" | "step">,
+    description: string | undefined,
+    onChange: (value: number) => void
+): VNode {
+    const handleValue = (event: Event): void => {
+        const parsed = Number((event.target as HTMLInputElement).value);
+        if (
+            Number.isFinite(parsed) &&
+            (option.min == undefined || parsed >= option.min) &&
+            (option.max == undefined || parsed <= option.max)
+        ) {
+            onChange(parsed);
+        }
+    };
+    return h("label.autolayout-row", [
+        h("span.autolayout-option-label", titleAttr(description), label),
+        h("div.selectable-input.autolayout-number-wrapper", [
+            h("input.autolayout-number-input", {
+                props: {
+                    type: "number",
+                    min: option.min != undefined ? String(option.min) : undefined,
+                    max: option.max != undefined ? String(option.max) : undefined,
+                    step: option.step != undefined ? String(option.step) : "1",
+                    value: String(value)
+                },
+                on: {
+                    input: handleValue,
+                    change: handleValue
+                }
+            })
+        ])
+    ]);
+}
+
+function titleAttr(description: string | undefined): { attrs?: { title: string } } {
+    return description != undefined ? { attrs: { title: description } } : {};
+}
+
+function renderSwitchRow(
+    label: string,
+    checked: boolean,
+    onChange: (checked: boolean) => void,
+    description?: string
+): VNode {
+    return h("div.autolayout-row", [
+        h("span.autolayout-option-label", titleAttr(description), label),
+        h(
+            "button.autolayout-switch",
+            {
+                attrs: {
+                    type: "button",
+                    role: "switch",
+                    "aria-checked": String(checked)
+                },
+                class: {
+                    checked
+                },
+                on: {
+                    click: () => onChange(!checked)
+                }
+            },
+            [h("span.autolayout-switch-thumb")]
+        )
+    ]);
 }

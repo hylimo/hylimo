@@ -26,6 +26,19 @@ const DIRECTION_OPTION: AutoLayoutOptionDefinition = {
     choices: DIRECTION_CHOICES
 };
 
+const MRTREE_EDGE_ROUTING_CHOICES: AutoLayoutSelectChoice[] = [
+    { value: "MIDDLE_TO_MIDDLE", label: "Direct" },
+    { value: "AVOID_OVERLAP", label: "Avoid Overlap" }
+];
+
+const MRTREE_EDGE_ROUTING_OPTION: AutoLayoutOptionDefinition = {
+    key: "edgeRoutingMode",
+    label: "Edge Routing",
+    type: "select",
+    defaultValue: "MIDDLE_TO_MIDDLE",
+    choices: MRTREE_EDGE_ROUTING_CHOICES
+};
+
 function spacingOption(key: string, label: string, defaultValue: number): AutoLayoutOptionDefinition {
     return {
         key,
@@ -108,17 +121,22 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
         const direction = typeof params?.direction === "string" ? params.direction : "DOWN";
         const nodeSpacing = typeof params?.nodeSpacing === "number" ? params.nodeSpacing : 60;
         const layerSpacing = typeof params?.layerSpacing === "number" ? params.layerSpacing : 80;
+        const layoutOptions: Record<string, string> = {
+            "elk.algorithm": this.elkAlgorithmName,
+            "elk.direction": direction,
+            "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+            "elk.spacing.nodeNode": String(nodeSpacing),
+            "elk.layered.spacing.nodeNodeBetweenLayers": String(layerSpacing),
+            "elk.stress.desiredEdgeLength": String(nodeSpacing + layerSpacing),
+            "elk.padding": "[top=40,left=20,bottom=20,right=20]"
+        };
+        if (this.elkAlgorithmName === "mrtree") {
+            layoutOptions["elk.mrtree.edgeRoutingMode"] =
+                typeof params?.edgeRoutingMode === "string" ? params.edgeRoutingMode : "MIDDLE_TO_MIDDLE";
+        }
         return {
             id: "root",
-            layoutOptions: {
-                "elk.algorithm": this.elkAlgorithmName,
-                "elk.direction": direction,
-                "elk.hierarchyHandling": "INCLUDE_CHILDREN",
-                "elk.spacing.nodeNode": String(nodeSpacing),
-                "elk.layered.spacing.nodeNodeBetweenLayers": String(layerSpacing),
-                "elk.stress.desiredEdgeLength": String(nodeSpacing + layerSpacing),
-                "elk.padding": "[top=40,left=20,bottom=20,right=20]"
-            },
+            layoutOptions,
             children,
             edges
         };
@@ -140,7 +158,18 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
             for (const edge of elkNode.edges ?? []) {
                 const section = edge.sections?.[0];
                 if (section != undefined) {
-                    edgeWaypoints.set(edge.id, [section.startPoint, ...(section.bendPoints ?? []), section.endPoint]);
+                    const rawPoints = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+                    const waypoints: Point[] = [];
+                    for (const point of rawPoints) {
+                        const prev = waypoints[waypoints.length - 1];
+                        if (prev == undefined || Math.hypot(point.x - prev.x, point.y - prev.y) > 1e-6) {
+                            waypoints.push(point);
+                        }
+                    }
+                    if (waypoints.length < 2) {
+                        waypoints.push(section.endPoint);
+                    }
+                    edgeWaypoints.set(edge.id, waypoints);
                 }
             }
         }
@@ -157,7 +186,12 @@ export function createElkLayoutAlgorithms(): LayoutAlgorithm[] {
     return [
         elkAlgorithm("layered", "Layered", [DIRECTION_OPTION, NODE_SPACING_OPTION, LAYER_SPACING_OPTION]),
         elkAlgorithm("stress", "Stress", [NODE_SPACING_OPTION, LAYER_SPACING_OPTION]),
-        elkAlgorithm("mrtree", "Tree (mrtree)", [DIRECTION_OPTION, NODE_SPACING_OPTION, LAYER_SPACING_OPTION]),
+        elkAlgorithm("mrtree", "Tree (mrtree)", [
+            DIRECTION_OPTION,
+            MRTREE_EDGE_ROUTING_OPTION,
+            NODE_SPACING_OPTION,
+            LAYER_SPACING_OPTION
+        ]),
         elkAlgorithm("force", "Force", [NODE_SPACING_OPTION]),
         elkAlgorithm("radial", "Radial", [NODE_SPACING_OPTION])
     ];
