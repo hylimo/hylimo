@@ -74,6 +74,10 @@ export interface LayoutGraph {
 
 export interface LayoutResult {
     nodePositions: Map<string, Point>;
+    /**
+     * Optional laid-out top-left positions for attachments, relative to their owner node's top-left corner.
+     */
+    attachmentPositions?: Map<string, Point>;
     edgeWaypoints?: Map<string, Point[]>;
 }
 

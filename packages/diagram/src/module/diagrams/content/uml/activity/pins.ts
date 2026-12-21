@@ -1,4 +1,5 @@
 import { finiteNumberType, fun, id, object, objectType, optional, or, stringType } from "@hylimo/core";
+import { DefaultEditTypes } from "@hylimo/diagram-common";
 import { SCOPE } from "../../../../base/dslModule.js";
 import { LinePointLayoutConfig } from "../../../../../layout/elements/canvas/linePointLayoutConfig.js";
 import { ContentModule } from "../../contentModule.js";
@@ -44,9 +45,11 @@ export const pinsModule = ContentModule.create(
                                 fun(
                                     `
                                         (pos, name) = args
+                                        this.posOmitted = false
                                         if(isString(pos)) {
                                             name = pos
                                             pos = null
+                                            posOmitted = true
                                         }
                                         this.pinArgs = args
                                         pinElement = canvasElement(
@@ -56,6 +59,13 @@ export const pinsModule = ContentModule.create(
                                             ),
                                             pos = canvasScope.lpos(element, pos)
                                         )
+                                        if(posOmitted) {
+                                            pinElement.pos.edits["${DefaultEditTypes.MOVE_LPOS_POS}"] = createAddArgEdit(
+                                                pinArgs,
+                                                -0.5,
+                                                "$replace($string(pos), ',', ', ')"
+                                            )
+                                        }
                                         pinElement._layoutClassification = [
                                             type = "attachment",
                                             owner = element,

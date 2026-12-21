@@ -1,4 +1,5 @@
 import { fun, functionType, id, object, optional, or } from "@hylimo/core";
+import { DefaultEditTypes } from "@hylimo/diagram-common";
 import { SCOPE } from "../../../../base/dslModule.js";
 import { LinePointLayoutConfig } from "../../../../../layout/elements/canvas/linePointLayoutConfig.js";
 import { ContentModule } from "../../contentModule.js";
@@ -29,9 +30,12 @@ export const portsModule = ContentModule.create(
                                 fun(
                                     `
                                         (pos, optionalCallback) = args
+                                        this.portArgs = args
+                                        this.posOmitted = false
                                         if (isFunction(pos)) {
                                             optionalCallback = pos
                                             pos = null
+                                            posOmitted = true
                                         }
                                         callback = optionalCallback ?? {}
                                         portElement = canvasElement(
@@ -39,6 +43,13 @@ export const portsModule = ContentModule.create(
                                             contents = list(shape(shape = scope.defaultShapes.rect, class = list("port"))),
                                             pos = canvasScope.lpos(element, pos)
                                         )
+                                        if (posOmitted) {
+                                            portElement.pos.edits["${DefaultEditTypes.MOVE_LPOS_POS}"] = createAddArgEdit(
+                                                portArgs,
+                                                -1,
+                                                "$replace($string(pos), ',', ', ')"
+                                            )
+                                        }
                                         portElement._layoutClassification = [
                                             type = "attachment",
                                             owner = element,

@@ -7,6 +7,7 @@ import type {
 } from "@hylimo/diagram-common";
 import {
     centerLayoutResultAroundOrigin,
+    computeFallbackAttachmentPositions,
     computeGlobalNodePositions,
     fillMissingContainerBounds,
     toParentRelativeCoordinates
@@ -396,6 +397,7 @@ export class WebColaLayoutAlgorithm implements LayoutAlgorithm {
         const result: LayoutResult = { nodePositions, edgeWaypoints };
         toParentRelativeCoordinates(graph, result);
         centerLayoutResultAroundOrigin(graph, result, layoutedSizes);
+        computeFallbackAttachmentPositions(graph, result, layoutedSizes);
         return result;
     }
 }

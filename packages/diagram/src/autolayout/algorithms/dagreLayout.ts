@@ -5,7 +5,11 @@ import type {
     AutoLayoutSelectChoice,
     Point
 } from "@hylimo/diagram-common";
-import { centerLayoutResultAroundOrigin, toParentRelativeCoordinates } from "../postProcess.js";
+import {
+    centerLayoutResultAroundOrigin,
+    computeFallbackAttachmentPositions,
+    toParentRelativeCoordinates
+} from "../postProcess.js";
 import type { LayoutAlgorithm, LayoutContext, LayoutEdge, LayoutGraph, LayoutResult } from "../types.js";
 
 type RankDir = "TB" | "BT" | "LR" | "RL";
@@ -209,6 +213,7 @@ export class DagreLayoutAlgorithm implements LayoutAlgorithm {
         const result: LayoutResult = { nodePositions, edgeWaypoints };
         toParentRelativeCoordinates(graph, result);
         centerLayoutResultAroundOrigin(graph, result, layoutedSizes);
+        computeFallbackAttachmentPositions(graph, result, layoutedSizes);
         return result;
     }
 }

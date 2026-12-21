@@ -255,6 +255,19 @@ function resolveEndpoint(
 }
 
 /**
+ * Projects a point onto a CanvasElement's outline (with the element positioned at `elementTopLeft`)
+ * and returns the normalized outline position in `[0, 1)`.
+ */
+export function projectPointOntoElementOutline(point: Point, element: CanvasElement, elementTopLeft: Point): number {
+    const transform = compose(
+        translate(elementTopLeft.x - element.dx, elementTopLeft.y - element.dy),
+        rotateDEG(element.rotation)
+    );
+    const pos = LineEngine.DEFAULT.projectPoint(point, { line: element.outline, transform }, 0).pos;
+    return (Math.round(pos * 1000) / 1000) % 1;
+}
+
+/**
  * Formats waypoints into a HyLiMo `over` path expression using the source/target element outlines.
  */
 export function formatConnectionPath(
@@ -268,13 +281,8 @@ export function formatConnectionPath(
     if (waypoints.length < 2) {
         return undefined;
     }
-    const project = (point: Point, el: CanvasElement, topLeft: Point): number => {
-        const transform = compose(translate(topLeft.x - el.dx, topLeft.y - el.dy), rotateDEG(el.rotation));
-        const pos = LineEngine.DEFAULT.projectPoint(point, { line: el.outline, transform }, 0).pos;
-        return (Math.round(pos * 1000) / 1000) % 1;
-    };
-    const startPos = project(waypoints[0], source, sourceTopLeft);
-    const endPos = project(waypoints[waypoints.length - 1], target, targetTopLeft);
+    const startPos = projectPointOntoElementOutline(waypoints[0], source, sourceTopLeft);
+    const endPos = projectPointOntoElementOutline(waypoints[waypoints.length - 1], target, targetTopLeft);
     const bends = waypoints
         .slice(1, -1)
         .map((p) => `.line(apos(${roundCoord(p.x)}, ${roundCoord(p.y)}))`)

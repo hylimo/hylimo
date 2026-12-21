@@ -4,17 +4,26 @@ import {
     extractLayoutGraph,
     formatConnectionPath,
     getLayoutAlgorithm,
-    type LayoutNode
+    type LayoutAttachment,
+    type LayoutNode,
+    projectPointOntoElementOutline
 } from "@hylimo/diagram";
 import {
     AbsolutePoint,
     type BaseLayoutedDiagram,
     CanvasElement,
     DefaultEditTypes,
+    LinePoint,
     Point,
     RelativePoint
 } from "@hylimo/diagram-common";
-import { type AutoLayoutOptions, type Edit, type MoveEdit, SharedSettings } from "@hylimo/diagram-protocol";
+import {
+    type AutoLayoutOptions,
+    type Edit,
+    type MoveEdit,
+    type MoveLposEdit,
+    SharedSettings
+} from "@hylimo/diagram-protocol";
 
 /**
  * Runs the configured layout algorithm and converts the result into HyLiMo transactional edits.
@@ -32,7 +41,7 @@ export async function computeAutoLayoutEdits(
     }
     const algorithm = getLayoutAlgorithm(options?.algorithm);
     const routeEdges = options?.routeEdges ?? algorithm.descriptor.supportsEdgeRouting ?? true;
-    const { nodePositions, edgeWaypoints } = await algorithm.layout(graph, options?.params, {
+    const { nodePositions, attachmentPositions, edgeWaypoints } = await algorithm.layout(graph, options?.params, {
         diagram,
         routeEdges
     });
@@ -121,29 +130,109 @@ export async function computeAutoLayoutEdits(
         }
     }
 
+    const attachmentMap = new Map<string, LayoutAttachment>((graph.attachments ?? []).map((att) => [att.id, att]));
+    if (attachmentPositions != undefined) {
+        const usedLposRanges = new Set<string>();
+        for (const attachment of graph.attachments ?? []) {
+            if (targetIds != undefined && !targetIds.has(attachment.id) && !targetIds.has(attachment.ownerId)) {
+                continue;
+            }
+            const relPos = attachmentPositions.get(attachment.id);
+            const attachmentEl = diagram.elementLookup[attachment.id];
+            const ownerEl = diagram.elementLookup[attachment.ownerId];
+            if (
+                relPos == undefined ||
+                attachmentEl == undefined ||
+                ownerEl == undefined ||
+                !CanvasElement.isCanvasElement(attachmentEl) ||
+                !CanvasElement.isCanvasElement(ownerEl) ||
+                attachmentEl.pos == undefined
+            ) {
+                continue;
+            }
+            const posEl = diagram.elementLookup[attachmentEl.pos];
+            if (posEl == undefined || !LinePoint.isLinePoint(posEl)) {
+                continue;
+            }
+            const movePosSpec = posEl.edits[DefaultEditTypes.MOVE_LPOS_POS];
+            if (movePosSpec == undefined) {
+                continue;
+            }
+            const rangeKey = `${movePosSpec.range[0]}:${movePosSpec.range[1]}`;
+            if (usedLposRanges.has(rangeKey)) {
+                continue;
+            }
+            const center: Point = { x: relPos.x + attachment.width / 2, y: relPos.y + attachment.height / 2 };
+            const rawPos = projectPointOntoElementOutline(center, ownerEl, Point.ORIGIN);
+            const newPos = SharedSettings.roundToLinePointPosPrecision(settings, rawPos) % 1;
+            if (posEl.segment != undefined || Math.abs(newPos - posEl.pos) > 1e-4) {
+                usedLposRanges.add(rangeKey);
+                edits.push({
+                    types: [DefaultEditTypes.MOVE_LPOS_POS],
+                    elements: [posEl.id],
+                    values: { pos: newPos, dist: posEl.distance ?? 0 }
+                } satisfies MoveLposEdit);
+            }
+        }
+    }
+
     if (routeEdges && edgeWaypoints != undefined) {
         const nodeMap = new Map<string, LayoutNode>(graph.nodes.map((n) => [n.id, n]));
         const absPositions = computeGlobalNodePositions(graph, nodePositions);
 
+        const resolveEndpoint = (
+            nodeId: string,
+            attachmentId: string | undefined
+        ): { element: CanvasElement; absPos: Point } | undefined => {
+            const ownerAbs = absPositions.get(nodeId) ?? Point.ORIGIN;
+            if (attachmentId != undefined) {
+                const attachment = attachmentMap.get(attachmentId);
+                const attEl = diagram.elementLookup[attachmentId];
+                const ownerNode = nodeMap.get(nodeId);
+                if (attachment != undefined && attEl != undefined && CanvasElement.isCanvasElement(attEl)) {
+                    const relPos = attachmentPositions?.get(attachmentId);
+                    const absPos =
+                        relPos != undefined
+                            ? { x: ownerAbs.x + relPos.x, y: ownerAbs.y + relPos.y }
+                            : ownerNode != undefined
+                              ? {
+                                    x: ownerAbs.x + (attachment.x - ownerNode.x),
+                                    y: ownerAbs.y + (attachment.y - ownerNode.y)
+                                }
+                              : ownerAbs;
+                    return { element: attEl, absPos };
+                }
+            }
+            const nodeEl = diagram.elementLookup[nodeId];
+            if (nodeEl != undefined && CanvasElement.isCanvasElement(nodeEl)) {
+                return { element: nodeEl, absPos: ownerAbs };
+            }
+            return undefined;
+        };
+
         const usedEdgeRanges = new Set<string>();
         for (const edge of graph.edges) {
-            if (targetIds != undefined && !targetIds.has(edge.sourceId) && !targetIds.has(edge.targetId)) {
+            if (
+                targetIds != undefined &&
+                !targetIds.has(edge.sourceId) &&
+                !targetIds.has(edge.targetId) &&
+                (edge.sourceAttachmentId == undefined || !targetIds.has(edge.sourceAttachmentId)) &&
+                (edge.targetAttachmentId == undefined || !targetIds.has(edge.targetAttachmentId))
+            ) {
                 continue;
             }
             const waypoints = edgeWaypoints.get(edge.id);
             const sourceNode = nodeMap.get(edge.sourceId);
             const targetNode = nodeMap.get(edge.targetId);
-            const sourceEl = diagram.elementLookup[edge.sourceId];
-            const targetEl = diagram.elementLookup[edge.targetId];
+            const sourceResolved = resolveEndpoint(edge.sourceId, edge.sourceAttachmentId);
+            const targetResolved = resolveEndpoint(edge.targetId, edge.targetAttachmentId);
             const setPathSpec = diagram.elementLookup[edge.id]?.edits[ConnectionToolboxEdit.SET_PATH];
             if (
                 waypoints == undefined ||
                 sourceNode == undefined ||
                 targetNode == undefined ||
-                sourceEl == undefined ||
-                targetEl == undefined ||
-                !CanvasElement.isCanvasElement(sourceEl) ||
-                !CanvasElement.isCanvasElement(targetEl) ||
+                sourceResolved == undefined ||
+                targetResolved == undefined ||
                 setPathSpec == undefined
             ) {
                 continue;
@@ -156,14 +245,12 @@ export async function computeAutoLayoutEdits(
                 sourceNode.parentId != undefined && sourceNode.parentId === targetNode.parentId
                     ? (absPositions.get(sourceNode.parentId) ?? Point.ORIGIN)
                     : Point.ORIGIN;
-            const sourceAbs = absPositions.get(sourceNode.id) ?? Point.ORIGIN;
-            const targetAbs = absPositions.get(targetNode.id) ?? Point.ORIGIN;
             const path = formatConnectionPath(
                 waypoints,
-                sourceEl,
-                { x: sourceAbs.x - lca.x, y: sourceAbs.y - lca.y },
-                targetEl,
-                { x: targetAbs.x - lca.x, y: targetAbs.y - lca.y },
+                sourceResolved.element,
+                { x: sourceResolved.absPos.x - lca.x, y: sourceResolved.absPos.y - lca.y },
+                targetResolved.element,
+                { x: targetResolved.absPos.x - lca.x, y: targetResolved.absPos.y - lca.y },
                 round
             );
             if (path != undefined) {

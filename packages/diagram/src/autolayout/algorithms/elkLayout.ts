@@ -5,8 +5,8 @@ import type {
     AutoLayoutSelectChoice,
     Point
 } from "@hylimo/diagram-common";
-import type { ELK, ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api.js";
-import { centerLayoutResultAroundOrigin } from "../postProcess.js";
+import type { ELK, ElkExtendedEdge, ElkNode, ElkPort } from "elkjs/lib/elk-api.js";
+import { centerLayoutResultAroundOrigin, computeFallbackAttachmentPositions } from "../postProcess.js";
 import type { LayoutAlgorithm, LayoutContext, LayoutGraph, LayoutResult } from "../types.js";
 
 type ElkConstructor = new () => ELK;
@@ -83,13 +83,19 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
         const layouted = await elk.layout(root, { layoutOptions: root.layoutOptions });
 
         const nodePositions = new Map<string, Point>();
+        const attachmentPositions = new Map<string, Point>();
         const layoutedSizes = new Map<string, { width: number; height: number }>();
         const routeEdges = context?.routeEdges ?? true;
         const edgeWaypoints = routeEdges ? new Map<string, Point[]>() : undefined;
 
-        this.collectResults(layouted, nodePositions, layoutedSizes, edgeWaypoints);
-        const result: LayoutResult = { nodePositions, edgeWaypoints };
+        this.collectResults(layouted, nodePositions, attachmentPositions, layoutedSizes, edgeWaypoints);
+        const result: LayoutResult = {
+            nodePositions,
+            ...(attachmentPositions.size > 0 ? { attachmentPositions } : {}),
+            edgeWaypoints
+        };
         centerLayoutResultAroundOrigin(graph, result, layoutedSizes);
+        computeFallbackAttachmentPositions(graph, result, layoutedSizes);
         return result;
     }
 
@@ -113,10 +119,43 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
             const parent = node.parentId != undefined ? elkNodes.get(node.parentId) : undefined;
             (parent?.children ?? children).push(elkNode);
         }
+        const validPortIds = new Set<string>();
+        if (this.elkAlgorithmName === "layered") {
+            for (const attachment of graph.attachments ?? []) {
+                const ownerElkNode = elkNodes.get(attachment.ownerId);
+                if (ownerElkNode == undefined) {
+                    continue;
+                }
+                const portWidth = Math.max(attachment.width, 1);
+                const portHeight = Math.max(attachment.height, 1);
+                const port: ElkPort = {
+                    id: attachment.id,
+                    width: portWidth,
+                    height: portHeight,
+                    ...(attachment.placement === "border"
+                        ? { layoutOptions: { "elk.port.borderOffset": String(-Math.min(portWidth, portHeight) / 2) } }
+                        : {})
+                };
+                (ownerElkNode.ports ??= []).push(port);
+                ownerElkNode.layoutOptions = {
+                    ...ownerElkNode.layoutOptions,
+                    "elk.portConstraints": "FREE"
+                };
+                validPortIds.add(attachment.id);
+            }
+        }
         const edges: ElkExtendedEdge[] = graph.edges.map((edge) => ({
             id: edge.id,
-            sources: [edge.sourceId],
-            targets: [edge.targetId]
+            sources: [
+                edge.sourceAttachmentId != undefined && validPortIds.has(edge.sourceAttachmentId)
+                    ? edge.sourceAttachmentId
+                    : edge.sourceId
+            ],
+            targets: [
+                edge.targetAttachmentId != undefined && validPortIds.has(edge.targetAttachmentId)
+                    ? edge.targetAttachmentId
+                    : edge.targetId
+            ]
         }));
         const direction = typeof params?.direction === "string" ? params.direction : "DOWN";
         const nodeSpacing = typeof params?.nodeSpacing === "number" ? params.nodeSpacing : 60;
@@ -145,6 +184,7 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
     private collectResults(
         elkNode: ElkNode,
         nodePositions: Map<string, Point>,
+        attachmentPositions: Map<string, Point>,
         layoutedSizes: Map<string, { width: number; height: number }>,
         edgeWaypoints?: Map<string, Point[]>
     ): void {
@@ -152,6 +192,11 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
             nodePositions.set(elkNode.id, { x: elkNode.x, y: elkNode.y });
             if (elkNode.width != undefined && elkNode.height != undefined) {
                 layoutedSizes.set(elkNode.id, { width: elkNode.width, height: elkNode.height });
+            }
+            for (const port of elkNode.ports ?? []) {
+                if (port.x != undefined && port.y != undefined && Number.isFinite(port.x) && Number.isFinite(port.y)) {
+                    attachmentPositions.set(port.id, { x: port.x, y: port.y });
+                }
             }
         }
         if (edgeWaypoints != undefined) {
@@ -174,7 +219,7 @@ export class ElkLayoutAlgorithm implements LayoutAlgorithm {
             }
         }
         for (const child of elkNode.children ?? []) {
-            this.collectResults(child, nodePositions, layoutedSizes, edgeWaypoints);
+            this.collectResults(child, nodePositions, attachmentPositions, layoutedSizes, edgeWaypoints);
         }
     }
 }

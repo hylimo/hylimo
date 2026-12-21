@@ -1,5 +1,5 @@
 import type { Point } from "@hylimo/diagram-common";
-import type { LayoutGraph, LayoutNode, LayoutResult } from "./types.js";
+import type { LayoutAttachment, LayoutGraph, LayoutNode, LayoutResult } from "./types.js";
 
 /**
  * Computes global (root-relative) top-left positions for all nodes in a parent-relative layout graph.
@@ -185,4 +185,130 @@ export function centerLayoutResultAroundOrigin(
             }
         }
     }
+}
+
+type AttachmentSide = "NORTH" | "SOUTH" | "EAST" | "WEST";
+
+/**
+ * Computes fallback owner-relative top-left positions for connected attachments that were not
+ * positioned by the layout engine (e.g. Dagre, Graphviz, WebCola, or non-port ELK algorithms).
+ * Multiple attachments on the same side of an owner are sorted by neighbor coordinate and evenly spaced.
+ */
+export function computeFallbackAttachmentPositions(
+    graph: LayoutGraph,
+    result: LayoutResult,
+    nodeSizes?: ReadonlyMap<string, { width: number; height: number }>
+): void {
+    const attachments = graph.attachments;
+    if (attachments == undefined || attachments.length === 0) {
+        return;
+    }
+
+    const existing = result.attachmentPositions;
+    const pending = attachments.filter((att) => existing == undefined || !existing.has(att.id));
+    if (pending.length === 0) {
+        return;
+    }
+
+    const nodeMap = new Map<string, LayoutNode>(graph.nodes.map((node) => [node.id, node]));
+    const globalPositions = computeGlobalNodePositions(graph, result.nodePositions);
+    const getNodeCenter = (nodeId: string): Point | undefined => {
+        const node = nodeMap.get(nodeId);
+        const pos = globalPositions.get(nodeId);
+        if (node == undefined || pos == undefined) {
+            return undefined;
+        }
+        const size = nodeSizes?.get(nodeId) ?? node;
+        return { x: pos.x + size.width / 2, y: pos.y + size.height / 2 };
+    };
+
+    const neighborCentersByAttachment = new Map<string, Point[]>();
+    for (const edge of graph.edges) {
+        if (edge.sourceAttachmentId != undefined) {
+            const targetCenter = getNodeCenter(edge.targetId);
+            if (targetCenter != undefined) {
+                const list = neighborCentersByAttachment.get(edge.sourceAttachmentId) ?? [];
+                list.push(targetCenter);
+                neighborCentersByAttachment.set(edge.sourceAttachmentId, list);
+            }
+        }
+        if (edge.targetAttachmentId != undefined) {
+            const sourceCenter = getNodeCenter(edge.sourceId);
+            if (sourceCenter != undefined) {
+                const list = neighborCentersByAttachment.get(edge.targetAttachmentId) ?? [];
+                list.push(sourceCenter);
+                neighborCentersByAttachment.set(edge.targetAttachmentId, list);
+            }
+        }
+    }
+
+    const sideGroups = new Map<string, { attachment: LayoutAttachment; sortKey: number; order: number }[]>();
+    pending.forEach((attachment, order) => {
+        const owner = nodeMap.get(attachment.ownerId);
+        const ownerCenter = getNodeCenter(attachment.ownerId);
+        const neighbors = neighborCentersByAttachment.get(attachment.id);
+        if (owner == undefined || ownerCenter == undefined || neighbors == undefined || neighbors.length === 0) {
+            return;
+        }
+        const ownerSize = nodeSizes?.get(owner.id) ?? owner;
+        const avgX = neighbors.reduce((sum, p) => sum + p.x, 0) / neighbors.length;
+        const avgY = neighbors.reduce((sum, p) => sum + p.y, 0) / neighbors.length;
+        const dx = avgX - ownerCenter.x;
+        const dy = avgY - ownerCenter.y;
+        const horizontal = Math.abs(dx) / Math.max(ownerSize.width, 1) >= Math.abs(dy) / Math.max(ownerSize.height, 1);
+        const side: AttachmentSide = horizontal ? (dx >= 0 ? "EAST" : "WEST") : dy >= 0 ? "SOUTH" : "NORTH";
+        const sortKey = horizontal ? avgY : avgX;
+        const groupKey = `${attachment.ownerId}:${side}`;
+        const list = sideGroups.get(groupKey) ?? [];
+        list.push({ attachment, sortKey, order });
+        sideGroups.set(groupKey, list);
+    });
+
+    if (sideGroups.size === 0) {
+        return;
+    }
+
+    const attachmentPositions = existing ?? new Map<string, Point>();
+    for (const [groupKey, entries] of sideGroups.entries()) {
+        const separatorIndex = groupKey.lastIndexOf(":");
+        const ownerId = groupKey.slice(0, separatorIndex);
+        const side = groupKey.slice(separatorIndex + 1) as AttachmentSide;
+        const owner = nodeMap.get(ownerId);
+        if (owner == undefined) {
+            continue;
+        }
+        const ownerSize = nodeSizes?.get(ownerId) ?? owner;
+        entries.sort((a, b) => a.sortKey - b.sortKey || a.order - b.order);
+
+        entries.forEach(({ attachment }, idx) => {
+            const t = (idx + 1) / (entries.length + 1);
+            const outsideOffset =
+                attachment.placement === "outside" ? Math.max(attachment.width, attachment.height) / 2 : 0;
+            let cx: number;
+            let cy: number;
+            switch (side) {
+                case "EAST":
+                    cx = ownerSize.width + outsideOffset;
+                    cy = ownerSize.height * t;
+                    break;
+                case "WEST":
+                    cx = -outsideOffset;
+                    cy = ownerSize.height * t;
+                    break;
+                case "SOUTH":
+                    cx = ownerSize.width * t;
+                    cy = ownerSize.height + outsideOffset;
+                    break;
+                case "NORTH":
+                    cx = ownerSize.width * t;
+                    cy = -outsideOffset;
+                    break;
+            }
+            attachmentPositions.set(attachment.id, {
+                x: cx - attachment.width / 2,
+                y: cy - attachment.height / 2
+            });
+        });
+    }
+    result.attachmentPositions = attachmentPositions;
 }
