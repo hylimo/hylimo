@@ -1,6 +1,6 @@
 {
     "name": "Node.js",
-    "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:26-bookworm",
     "forwardPorts": [5173],
     "postCreateCommand": "npm ci && npm run build",
     "customizations": {

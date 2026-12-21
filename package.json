@@ -24,10 +24,10 @@
         "lint:check": "oxlint --type-aware"
     },
     "devDependencies": {
-        "oxlint": "^1.80.0",
-        "oxlint-tsgolint": "^7.0.2001",
-        "prettier": "^3.9.10",
-        "syncpack": "^15.3.3",
+        "oxlint": "^1.96.0",
+        "oxlint-tsgolint": "^7.0.2009",
+        "prettier": "^3.10.2",
+        "syncpack": "^15.5.0",
         "typescript": "^7.0.2"
     },
     "syncpack": {
