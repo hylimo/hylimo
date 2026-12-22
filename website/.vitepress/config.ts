@@ -2,9 +2,16 @@ import { defineConfig } from "vitepress";
 import markdown from "./theme/markdown.js";
 import { withPwa } from "@vite-pwa/vitepress";
 
+/**
+ * The path the website is served from, has to start and end with a slash.
+ * Only differs from the default if the website is not deployed to the root of a domain, e.g. on the GitHub Pages of a fork.
+ */
+const base = process.env.WEBSITE_BASE || "/";
+
 export default withPwa(
     defineConfig({
         title: "HyLiMo",
+        base,
         markdown,
         themeConfig: {
             logo: {
@@ -63,7 +70,7 @@ export default withPwa(
                     content: "Graphical and text editor for diagrams, especially UML diagrams"
                 }
             ],
-            ["link", { rel: "icon", href: "/favicon.ico" }],
+            ["link", { rel: "icon", href: `${base}favicon.ico` }],
             [
                 "meta",
                 {
@@ -107,37 +114,37 @@ export default withPwa(
                 background_color: "#1B1B1F",
                 icons: [
                     {
-                        src: "/icons/hylimo-128px.avif",
+                        src: "icons/hylimo-128px.avif",
                         sizes: "128x128",
                         type: "image/avif"
                     },
                     {
-                        src: "/icons/hylimo-192px.avif",
+                        src: "icons/hylimo-192px.avif",
                         sizes: "192x192",
                         type: "image/avif"
                     },
                     {
-                        src: "/icons/hylimo-256px.avif",
+                        src: "icons/hylimo-256px.avif",
                         sizes: "256x256",
                         type: "image/avif"
                     },
                     {
-                        src: "/icons/hylimo-256px.jpg",
+                        src: "icons/hylimo-256px.jpg",
                         sizes: "256x256",
                         type: "image/jpeg"
                     },
                     {
-                        src: "/icons/hylimo-256px.webp",
+                        src: "icons/hylimo-256px.webp",
                         sizes: "256x256",
                         type: "image/webp"
                     },
                     {
-                        src: "/icons/hylimo-512px.avif",
+                        src: "icons/hylimo-512px.avif",
                         sizes: "512x512",
                         type: "image/avif"
                     },
                     {
-                        src: "/icons/hylimo.svg",
+                        src: "icons/hylimo.svg",
                         sizes: "128x128",
                         type: "image/svg+xml"
                     }
@@ -152,7 +159,7 @@ export default withPwa(
             devOptions: {
                 enabled: true,
                 suppressWarnings: true,
-                navigateFallback: "/"
+                navigateFallback: base
             }
         }
     })

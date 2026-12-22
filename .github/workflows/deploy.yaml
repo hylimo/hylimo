@@ -7,17 +7,40 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      fork-pages-base: ${{ steps.fork-pages.outputs.base }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 26.x
           cache: npm
+      - name: Look up GitHub Pages of the fork
+        id: fork-pages
+        if: ${{ github.repository != 'hylimo/hylimo' && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq 'select(.build_type == "workflow") | .html_url' 2>/dev/null) || url=""
+          if [[ -z "$url" ]]; then
+            echo "::notice title=Website not deployed::To deploy the website of this fork, open $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages, select 'GitHub Actions' as source, and run this workflow again."
+            exit 0
+          fi
+          base=$(node -p 'new URL(process.argv[1]).pathname.replace(/\/*$/, "/")' "$url")
+          echo "Deploying to $url with base path $base"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
       - name: Install dependencies
         run: npm ci
       - name: Build packages
@@ -25,12 +48,37 @@ jobs:
       - name: Build website
         run: npm run build
         working-directory: website
+        env:
+          WEBSITE_BASE: ${{ steps.fork-pages.outputs.base }}
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ github.repository == 'hylimo/hylimo' && github.event_name == 'push' }}
         with:
           deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
           publish_dir: ./website/.vitepress/dist
           force_orphan: true
           external_repository: hylimo/hylimo.github.io
           publish_branch: main
+      - name: Upload website of the fork
+        uses: actions/upload-pages-artifact@v5
+        if: ${{ steps.fork-pages.outputs.base }}
+        with:
+          path: ./website/.vitepress/dist
+
+  deploy-fork:
+    name: Deploy to GitHub Pages of the fork
+    needs: deploy
+    if: ${{ needs.deploy.outputs.fork-pages-base }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
