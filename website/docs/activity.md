@@ -319,7 +319,7 @@ activityDiagram {
 }
 ```
 
-To route around other nodes, use `axisAligned` instead of `line`, where a negative position starts the segment horizontally and a positive one vertically:
+To route around other nodes, use `axisAligned` instead of `line`, where a positive position starts the segment horizontally and a negative one vertically:
 
 ```hylimo
 activityDiagram {

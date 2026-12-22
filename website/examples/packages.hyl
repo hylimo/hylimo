@@ -42,7 +42,7 @@ classDiagram {
     right = [2, 0.5]
     bottom = [3, 0.5]
 
-    chevrotain = customPackage("Chevrotaion") styles {
+    chevrotain = customPackage("Chevrotain") styles {
         class += "foreign"
     }
 
@@ -125,12 +125,12 @@ classDiagram {
         over = start(right).line(end(left))
     }
 
-    renderPdf --> diagram with {
-        over = start(left).axisAligned(
-            1,
-            rpos(languageServer, -149, 2),
-            0,
-            end(left)
+    renderSvg --> diagram with {
+        over = start(top).axisAligned(
+            -0.5,
+            rpos(languageServer, 150, 25),
+            -0.16,
+            end([3, 0.25])
         )
     }
 
