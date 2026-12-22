@@ -53,6 +53,19 @@ export default withPwa(
                         { text: "UML Use Case Diagram", link: "/docs/usecase" },
                         { text: "UML Diagram", link: "/docs/uml" }
                     ]
+                },
+                {
+                    text: "Development",
+                    collapsed: false,
+                    items: [
+                        { text: "Overview", link: "/docs/dev/overview" },
+                        { text: "Architecture", link: "/docs/dev/architecture" },
+                        { text: "From Text to Diagram", link: "/docs/dev/text-to-diagram" },
+                        { text: "From Diagram to Text", link: "/docs/dev/diagram-to-text" },
+                        { text: "Language Server and Website", link: "/docs/dev/language-server" },
+                        { text: "Graphical Editor", link: "/docs/dev/graphical-editor" },
+                        { text: "Extending HyLiMo", link: "/docs/dev/extending" }
+                    ]
                 }
             ],
 

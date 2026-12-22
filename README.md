@@ -53,6 +53,8 @@ npm run dev
 
 This deploys the website at http://localhost:5173
 
+The [developer documentation](https://hylimo.github.io/docs/dev/overview) explains how the repository is organized, how HyLiMo works internally, and how to deploy the website of a fork.
+
 ## Licenses
 
 - @hylimo/cli: [MIT](packages/cli/LICENSE)

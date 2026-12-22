@@ -8,6 +8,8 @@
 .VPSidebar {
     padding-left: 32px !important;
     width: var(--vp-sidebar-width) !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--vp-c-divider) transparent;
 
     &:not(.open) {
         background-color: transparent !important;
@@ -18,15 +20,25 @@
     }
 }
 
-.VPSidebar::after {
-    content: "";
-    position: fixed;
-    top: 0px;
-    right: 0;
-    width: 1px;
-    height: calc(100% - var(--vp-nav-height));
-    background-color: var(--vp-c-gutter);
-    margin-top: var(--vp-nav-height);
+/*
+ * The sidebar starts below the nav bar instead of extending behind it, so that neither its content nor its scrollbar
+ * overlap with the nav bar. The border is part of the sidebar itself, so that it is drawn next to the scrollbar.
+ */
+@media (min-width: 60rem) {
+    .VPSidebar {
+        top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height)) !important;
+        padding-top: 0 !important;
+        border-right: 1px solid var(--vp-c-gutter);
+    }
+}
+
+/* The background and the bottom border of the nav bar span the full width, including the sidebar column */
+.VPNavBar.has-sidebar {
+    --vp-nav-col-offset: 0px !important;
+
+    .divider::before {
+        display: none;
+    }
 }
 
 .VPNav {

@@ -5,6 +5,7 @@ import "./icons.css";
 import "@hylimo/diagram-ui/css/hylimo.css";
 import "@hylimo/diagram-ui/css/toolbox.css";
 import EmbeddedHylimoEditor from "../components/EmbeddedHylimoEditor.vue";
+import StaticDiagram from "../components/StaticDiagram.vue";
 import DiagramExample from "../components/DiagramExample.vue";
 import DiagramGallery from "../components/DiagramGallery.vue";
 import NavTeleportTarget from "../components/NavTeleportTarget.vue";
@@ -18,6 +19,7 @@ export default {
     extends: DefaultTheme,
     async enhanceApp({ app }) {
         app.component("EmbeddedHylimoEditor", EmbeddedHylimoEditor);
+        app.component("StaticDiagram", StaticDiagram);
         app.component("DiagramExample", DiagramExample);
         app.component("DiagramGallery", DiagramGallery);
         app.component("NavTeleportTarget", NavTeleportTarget);
