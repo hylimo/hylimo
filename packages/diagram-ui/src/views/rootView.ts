@@ -1,6 +1,6 @@
 import type { IView, IViewArgs, RenderingContext, ViewerOptions } from "sprotty";
 import { svg } from "sprotty";
-import { injectable, inject } from "inversify";
+import { injectable, inject, injectFromBase } from "inversify";
 import type { Attrs, VNode } from "snabbdom";
 import { thunk } from "snabbdom";
 import type { SRoot } from "../model/sRoot.js";
@@ -15,6 +15,7 @@ import type { ConfigManager } from "../features/config/configManager.js";
 /**
  * IView that is the parent which handles
  */
+@injectFromBase()
 @injectable()
 export class RootView extends CanvasLikeView implements IView {
     /**

@@ -28,7 +28,7 @@
         "simplify-svg-path": "^1.1.0"
     },
     "devDependencies": {
-        "glob": "^15.0.2",
-        "rolldown": "^1.4.0"
+        "glob": "^15.0.9",
+        "rolldown": "^1.5.1"
     }
 }

@@ -15,8 +15,6 @@ export const TYPES = {
     MoveCursorProvider: Symbol("MoveCursorProvider"),
     BoxSelectProvider: Symbol("BoxSelectProvider"),
     KeyState: Symbol("KeyState"),
-    ITouchListener: Symbol("ITouchListener"),
-    IPointerListener: Symbol("IPointerListener"),
     SnapLinesStateManager: Symbol("SnapLinesStateManager"),
     DiagramStateProvider: Symbol("DiagramStateProvider"),
     ElementFinder: Symbol("ElementFinder")

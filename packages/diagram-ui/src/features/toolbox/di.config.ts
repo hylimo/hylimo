@@ -10,7 +10,7 @@ import { SetToolAction } from "./setToolAction.js";
 /**
  * Toolbox module
  */
-export const toolboxModule = new ContainerModule((bind, _unbind, isBound) => {
+export const toolboxModule = new ContainerModule(({ bind, isBound }) => {
     const context = { bind, isBound };
     bind(ToolState).toSelf().inSingletonScope();
     bind(Toolbox).toSelf().inSingletonScope();

@@ -7,7 +7,7 @@ import { TYPES } from "../types.js";
 /**
  * Move module for handling transactional move operations
  */
-export const moveModule = new ContainerModule((bind, _unbind, isBound) => {
+export const moveModule = new ContainerModule(({ bind, isBound }) => {
     bind(MoveMouseListener).toSelf().inSingletonScope();
     bind(TYPES.MouseListener).toService(MoveMouseListener);
     bind(TYPES.CreateAndMoveMouseListener).toService(MoveMouseListener);

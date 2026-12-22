@@ -1,10 +1,9 @@
 import { inject, injectable } from "inversify";
 import type { IActionDispatcher, SModelElementImpl, ViewerOptions, SModelRootImpl } from "sprotty";
-import { findParentByFeature, getWindowScroll, isViewport, limit } from "sprotty";
+import { findParentByFeature, getWindowScroll, isViewport, limit, TouchListener } from "sprotty";
 import type { Action, Bounds, Viewport, Point } from "sprotty-protocol";
 import { SetViewportAction } from "sprotty-protocol";
 import { TYPES } from "../types.js";
-import { TouchListener } from "../contrib/touch-tool.js";
 
 /**
  * A touch listener that handles panning and zooming of the viewport

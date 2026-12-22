@@ -1,6 +1,6 @@
 import type { Point } from "@hylimo/diagram-common";
 import { DefaultEditTypes, EditSpecification } from "@hylimo/diagram-common";
-import { injectable } from "inversify";
+import { injectable, injectFromBase } from "inversify";
 import type { VNode } from "snabbdom";
 import type { IView, IViewArgs, RenderingContext } from "sprotty";
 import { svg } from "sprotty";
@@ -14,6 +14,7 @@ import { computeResizeIconOffset } from "../../features/cursor/resizeIcon.js";
 /**
  * IView that represents a CanvasElement
  */
+@injectFromBase()
 @injectable()
 export class CanvasElementView extends EditableCanvasContentView implements IView {
     /**

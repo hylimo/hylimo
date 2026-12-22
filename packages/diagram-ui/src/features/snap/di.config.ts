@@ -8,7 +8,7 @@ import { TransactionalAction } from "@hylimo/diagram-protocol";
 /**
  * Module for snapping elements
  */
-export const snapModule = new ContainerModule((bind, _unbind, isBound) => {
+export const snapModule = new ContainerModule(({ bind, isBound }) => {
     bind(SnapLinesStateManager).toSelf().inSingletonScope();
     bind(TYPES.SnapLinesStateManager).toService(SnapLinesStateManager);
     configureActionHandler({ bind, isBound }, UpdateSnapLinesAction.KIND, SnapLinesStateManager);

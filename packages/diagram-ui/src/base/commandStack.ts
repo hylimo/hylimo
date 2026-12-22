@@ -1,4 +1,4 @@
-import { injectable } from "inversify";
+import { injectable, injectFromBase } from "inversify";
 import type { CommandExecutionContext, CommandReturn, ICommand, SModelRootImpl } from "sprotty";
 import { CommandStack as SprottyCommandStack } from "sprotty";
 import { CancelableCommandExecutionContext } from "../features/animation/cancelableCommandExecutionContext.js";
@@ -9,6 +9,7 @@ import { IncrementalUpdateModelCommand } from "../features/update/incrementalUpd
  * CommandStack with support for CancelableAnimations.
  * Also cancels SetModel after another SetModel
  */
+@injectFromBase()
 @injectable()
 export class CommandStack extends SprottyCommandStack {
     /**

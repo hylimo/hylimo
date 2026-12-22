@@ -32,13 +32,13 @@
         "@hylimo/diagram-render-svg": "^3.0.0-alpha.2",
         "@mapbox/unitbezier": "^1.0.0",
         "bezier-js": "^6.1.4",
-        "inversify": "^6.2.2",
-        "jsonata": "^2.3.1",
-        "lucide": "^1.88.0",
+        "inversify": "~8.2.4",
+        "jsonata": "^2.3.3",
+        "lucide": "^1.94.0",
         "minisearch": "^7.2.0",
         "snabbdom": "~3.5.1",
-        "sprotty": "^1.4.0",
-        "sprotty-protocol": "^1.4.0",
+        "sprotty": "^2.0.0",
+        "sprotty-protocol": "^2.0.0",
         "transformation-matrix": "^3.1.0"
     }
 }

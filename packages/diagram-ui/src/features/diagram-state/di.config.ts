@@ -8,7 +8,7 @@ import { SetModelAction, UpdateModelAction } from "sprotty-protocol";
 /**
  * Diagram state feature module
  */
-export const diagramStateModule = new ContainerModule((bind, _unbind, isBound) => {
+export const diagramStateModule = new ContainerModule(({ bind, isBound }) => {
     const context = { bind, isBound };
     bind(DiagramStateProvider).toSelf().inSingletonScope();
     bind(TYPES.DiagramStateProvider).toService(DiagramStateProvider);

@@ -1,4 +1,4 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type {
     IActionDispatcher,
     IActionHandler,
@@ -59,6 +59,7 @@ type ExprNodeTree = ExprNode | ExprNodeTree[];
  * - showing previews for elements
  * - selecting the connection operator used for creating connections
  */
+@injectFromBase()
 @injectable()
 export class Toolbox extends AbstractUIExtension implements IActionHandler, ConnectionEditProvider {
     /**

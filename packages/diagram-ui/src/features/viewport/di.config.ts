@@ -4,8 +4,10 @@ import {
     configureActionHandler,
     configureCommand,
     FitToScreenCommand,
-    GetViewportCommand
+    GetViewportCommand,
+    PointerCaptureListener
 } from "sprotty";
+import type { PointerListener } from "sprotty";
 import { ViewportTouchListener } from "./touch.js";
 import { SetModelAction } from "sprotty-protocol";
 import { SetModelActionHandler } from "./setModelActionHandler.js";
@@ -19,13 +21,13 @@ import { PointerCapturePointerListener } from "./pointerCapturePointerListener.j
 /**
  * Module which configures touch support for the viewport and other additional event handlers
  */
-export const viewportModule = new ContainerModule((bind, unbind, isBound) => {
+export const viewportModule = new ContainerModule(({ bind, isBound, rebind }) => {
     // unmodified
     configureCommand({ bind, isBound }, CenterCommand);
     configureCommand({ bind, isBound }, FitToScreenCommand);
     configureCommand({ bind, isBound }, GetViewportCommand);
     bind(PointerCapturePointerListener).toSelf().inSingletonScope();
-    bind(TYPES.IPointerListener).toService(PointerCapturePointerListener);
+    rebind<PointerListener>(PointerCaptureListener).toService(PointerCapturePointerListener);
 
     // modified
     configureCommand({ bind, isBound }, SetViewportCommand);

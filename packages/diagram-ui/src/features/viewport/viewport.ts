@@ -8,7 +8,7 @@ import type {
     SModelRootImpl
 } from "sprotty";
 import { Animation, isViewport, SetViewportCommand as SprottySetViewportCommand } from "sprotty";
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type { Point } from "@hylimo/diagram-common";
 import { Math2D } from "@hylimo/diagram-common";
 import { TYPES } from "../types.js";
@@ -36,6 +36,7 @@ export interface SetViewportAction extends SprottySetViewportAction {
 /**
  * Extended SetViewportCommand with additional properties to control the animation
  */
+@injectFromBase()
 @injectable()
 export class SetViewportCommand extends SprottySetViewportCommand implements IStoppableCommand {
     /**

@@ -5,6 +5,6 @@ import { ResetCanvasBoundsCommand } from "./resetCanvasBoundsCommand.js";
 /**
  * Move module for  resetting the canvas bounds
  */
-export const resetCanvasBoundsModule = new ContainerModule((bind, _unbind, isBound) => {
+export const resetCanvasBoundsModule = new ContainerModule(({ bind, isBound }) => {
     configureCommand({ bind, isBound }, ResetCanvasBoundsCommand);
 });

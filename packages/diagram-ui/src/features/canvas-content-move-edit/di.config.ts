@@ -9,7 +9,7 @@ import { TYPES } from "../types.js";
  * - resizing canvas elements
  * - rotating canvas elements
  */
-export const canvasContentMoveEditModule = new ContainerModule((bind, _unbind, _isBound) => {
+export const canvasContentMoveEditModule = new ContainerModule(({ bind }) => {
     bind(MoveEditCanvasContentMouseListener).toSelf().inSingletonScope();
     bind(TYPES.MouseListener).toService(MoveEditCanvasContentMouseListener);
 });

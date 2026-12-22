@@ -7,7 +7,7 @@ import { TYPES } from "../types.js";
 /**
  * Module which slightly changes how select works, depending on the tool
  */
-export const selectModule = new ContainerModule((bind, _unbind, _isBound, rebind) => {
+export const selectModule = new ContainerModule(({ bind, rebind }) => {
     bind(SelectMouseListener).toSelf().inSingletonScope();
     rebind(SprottySelectMouseListener).toService(SelectMouseListener);
     bind(BoxSelectMouseListener).toSelf().inSingletonScope();

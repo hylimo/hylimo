@@ -1,6 +1,6 @@
 import type { SModelElementImpl } from "sprotty";
 import { ScrollMouseListener as SprottyScrollMouseListener } from "sprotty";
-import { injectable, inject } from "inversify";
+import { injectable, inject, injectFromBase } from "inversify";
 import type { Action } from "sprotty-protocol";
 import { TYPES } from "../types.js";
 import type { ToolTypeProvider } from "../toolbox/toolState.js";
@@ -11,6 +11,7 @@ import type { KeyState } from "../key-state/keyState.js";
 /**
  * Extends the Sprotty ScrollMouseListener to handle drag move correctly when in drag mode
  */
+@injectFromBase()
 @injectable()
 export class ScrollMouseListener extends SprottyScrollMouseListener {
     /**

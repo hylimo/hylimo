@@ -32,6 +32,6 @@
         }
     },
     "devDependencies": {
-        "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@^37.6.1"
+        "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@^41.0.0"
     }
 }

@@ -30,6 +30,9 @@
         "@hylimo/diagram-render-svg": "^3.0.0-alpha.2",
         "commander": "^15.1.0"
     },
+    "devDependencies": {
+        "@types/node": "^26.6.12"
+    },
     "bin": {
         "cli": "lib/index.js"
     }

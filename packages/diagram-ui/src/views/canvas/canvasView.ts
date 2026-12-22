@@ -1,4 +1,4 @@
-import { injectable } from "inversify";
+import { injectable, injectFromBase } from "inversify";
 import type { VNode } from "snabbdom";
 import type { IView, IViewArgs, RenderingContext } from "sprotty";
 import { svg } from "sprotty";
@@ -8,6 +8,7 @@ import { CanvasLikeView } from "./canvasLikeView.js";
 /**
  * IView that represents a canvas
  */
+@injectFromBase()
 @injectable()
 export class CanvasView extends CanvasLikeView implements IView {
     render(model: Readonly<SCanvas>, context: RenderingContext, _args?: IViewArgs): VNode | undefined {

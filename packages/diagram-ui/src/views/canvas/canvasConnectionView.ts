@@ -1,6 +1,6 @@
 import type { MarkerLayoutInformation, Point } from "@hylimo/diagram-common";
 import { LineEngine } from "@hylimo/diagram-common";
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type { VNode } from "snabbdom";
 import type { IView, IViewArgs, RenderingContext } from "sprotty";
 import { svg } from "sprotty";
@@ -17,6 +17,7 @@ import type { KeyState } from "../../features/key-state/keyState.js";
 /**
  * IView that represents a CanvasConnection
  */
+@injectFromBase()
 @injectable()
 export class CanvasConnectionView extends EditableCanvasContentView implements IView {
     /**

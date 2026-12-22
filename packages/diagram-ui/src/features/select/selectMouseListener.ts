@@ -1,4 +1,4 @@
-import { injectable, inject } from "inversify";
+import { injectable, inject, injectFromBase } from "inversify";
 import type { SModelElementImpl } from "sprotty";
 import { SelectMouseListener as SprottySelectMouseListener } from "sprotty";
 import type { ToolTypeProvider } from "../toolbox/toolState.js";
@@ -10,6 +10,7 @@ import type { KeyState } from "../key-state/keyState.js";
 /**
  * SelectMouseListener that disables both mouseDown and mouseUp when the current tool is not a regular interaction tool
  */
+@injectFromBase()
 @injectable()
 export class SelectMouseListener extends SprottySelectMouseListener {
     /**

@@ -23,13 +23,13 @@
         "@unplugin-pwa/core": "^0.0.10",
         "@vite-pwa/vitepress": "^2.0.6",
         "magicast": "^0.5.5",
-        "vite": "^8.4.1",
+        "vite": "^8.4.4",
         "vitepress": "^2.0.0-alpha.21",
-        "vue": "^3.5.47"
+        "vue": "^3.5.48"
     },
     "dependencies": {
-        "@codingame/monaco-vscode-api": "^37.6.1",
-        "@codingame/monaco-vscode-editor-api": "^37.6.1",
+        "@codingame/monaco-vscode-api": "^41.0.0",
+        "@codingame/monaco-vscode-editor-api": "^41.0.0",
         "@github/relative-time-element": "^5.5.0",
         "@hylimo/diagram-common": "^3.0.0-alpha.2",
         "@hylimo/diagram-protocol": "^3.0.0-alpha.2",
@@ -41,19 +41,19 @@
         "@vueuse/core": "^15.1.0",
         "file-saver": "^2.0.5",
         "idb": "^8.0.4",
-        "js-base64": "^3.9.8",
+        "js-base64": "^3.9.11",
         "minisearch": "^7.2.0",
-        "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@^37.6.1",
-        "monaco-languageclient": "^11.0.3",
+        "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@^41.0.0",
+        "monaco-languageclient": "^11.1.0",
         "pako": "^3.0.3",
         "reflect-metadata": "^0.2.2",
         "reka-ui": "^2.12.0",
         "splitpanes": "^4.1.2",
-        "sprotty": "^1.4.0",
-        "sprotty-protocol": "^1.4.0",
-        "vscode": "npm:@codingame/monaco-vscode-extension-api@^37.6.1",
-        "vscode-languageclient": "^10.1.2",
-        "vscode-languageserver": "^10.1.2",
-        "vscode-languageserver-protocol": "3.18.4"
+        "sprotty": "^2.0.0",
+        "sprotty-protocol": "^2.0.0",
+        "vscode": "npm:@codingame/monaco-vscode-extension-api@^41.0.0",
+        "vscode-languageclient": "^12.0.0",
+        "vscode-languageserver": "^11.0.2",
+        "vscode-languageserver-protocol": "3.18.7"
     }
 }

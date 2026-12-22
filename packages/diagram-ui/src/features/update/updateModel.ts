@@ -1,4 +1,4 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type {
     CommandExecutionContext,
     CommandReturn,
@@ -35,6 +35,7 @@ import { SCanvasConnection } from "../../model/canvas/sCanvasConnection.js";
 /**
  * Custom UpdateModelCommand which handles linear interpolation animations
  */
+@injectFromBase()
 @injectable()
 export class UpdateModelCommand extends BaseUpdateModelCommand {
     /**

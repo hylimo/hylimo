@@ -6,7 +6,7 @@ import { UpdateModelCommand } from "./updateModel.js";
 /**
  * Module which configures the UpdateModelCommand
  */
-export const updateModule = new ContainerModule((bind, _unbind, isBound) => {
+export const updateModule = new ContainerModule(({ bind, isBound }) => {
     configureCommand({ bind, isBound }, UpdateModelCommand);
     configureCommand({ bind, isBound }, IncrementalUpdateModelCommand);
 });

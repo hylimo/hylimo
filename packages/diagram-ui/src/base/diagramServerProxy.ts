@@ -6,14 +6,17 @@ import {
     UpdateEditorConfigAction,
     ToolboxEditPredictionRequestAction
 } from "@hylimo/diagram-protocol";
-import { injectable } from "inversify";
+import type { Container, Newable } from "inversify";
+import { injectable, injectFromBase } from "inversify";
 import type { ActionHandlerRegistry } from "sprotty";
 import { DiagramServerProxy as SprottyDiagramServerProxy } from "sprotty";
 import type { Action } from "sprotty-protocol";
+import { TYPES } from "../features/types.js";
 
 /**
  * DiagramServerProxy which handles additional commands
  */
+@injectFromBase()
 @injectable()
 export abstract class DiagramServerProxy extends SprottyDiagramServerProxy {
     /**
@@ -73,4 +76,19 @@ export abstract class DiagramServerProxy extends SprottyDiagramServerProxy {
      * Handles the end of a transaction
      */
     protected abstract handleTransactionCommit(): void;
+}
+
+/**
+ * Binds a concrete DiagramServerProxy as the model source of a container.
+ * Applies the injection decorators to the class, as inversify does not inherit injection metadata from base classes.
+ * Thus, the class must not be decorated by the caller, and can only be bound once.
+ *
+ * @param container the container created by createContainer
+ * @param diagramServer the class to use as model source
+ */
+export function bindDiagramServerProxy(container: Container, diagramServer: Newable<DiagramServerProxy>): void {
+    injectable()(diagramServer);
+    injectFromBase()(diagramServer);
+    container.bind(diagramServer).toSelf().inSingletonScope();
+    container.bind(TYPES.ModelSource).toService(diagramServer);
 }

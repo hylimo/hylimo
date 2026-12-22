@@ -71,7 +71,6 @@ import { cursorModule } from "./features/cursor/di.config.js";
 import { selectModule } from "./features/select/di.config.js";
 import { boxSelectFeature } from "./features/select/boxSelectFeature.js";
 import { keyStateModule } from "./features/key-state/di.config.js";
-import { contribModule } from "./features/contrib/di.config.js";
 import { snapModule } from "./features/snap/di.config.js";
 import { settingsModule } from "./features/settings/di.config.js";
 import { diagramStateModule } from "./features/diagram-state/di.config.js";
@@ -80,8 +79,8 @@ import { elementFinderModule } from "./features/element-finder/di.config.js";
 /**
  * The module used
  */
-const diagramModule = new ContainerModule((bind, unbind, isBound, rebind) => {
-    const context = { bind, unbind, isBound, rebind };
+const diagramModule = new ContainerModule(({ bind, isBound, rebind }) => {
+    const context = { bind, isBound };
 
     rebind(TYPES.ICommandStack).to(CommandStack).inSingletonScope();
 
@@ -120,8 +119,7 @@ const diagramModule = new ContainerModule((bind, unbind, isBound, rebind) => {
  */
 export function createContainer(widgetId: string): Container {
     const container = new Container();
-    // TODO remove this cast after upgrade to inversify 7.x
-    loadDefaultModules(container as any, {
+    loadDefaultModules(container, {
         exclude: [
             sprottyUpdateModule,
             sprottyMoveModule,
@@ -150,17 +148,14 @@ export function createContainer(widgetId: string): Container {
         selectModule,
         keyStateModule,
         snapModule,
-        contribModule,
         settingsModule,
         diagramStateModule,
         elementFinderModule
     );
     container.load(diagramModule);
 
-    // TODO remove this cast after upgrade to inversify 7.x
-    overrideViewerOptions(container as any, {
-        needsClientLayout: false,
-        needsServerLayout: false,
+    overrideViewerOptions(container, {
+        microLayoutOnModelUpdate: false,
         baseDiv: widgetId
     });
     return container;

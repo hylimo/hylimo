@@ -25,7 +25,7 @@
     },
     "dependencies": {
         "@hylimo/diagram-common": "^3.0.0-alpha.2",
-        "sprotty-protocol": "^1.4.0",
-        "vscode-languageserver-protocol": "3.18.4"
+        "sprotty-protocol": "^2.0.0",
+        "vscode-languageserver-protocol": "3.18.7"
     }
 }

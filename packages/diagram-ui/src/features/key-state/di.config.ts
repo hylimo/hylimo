@@ -8,7 +8,7 @@ import { UpdateKeyStateCommand } from "./updateKeyState.js";
 /**
  * Module for global key state
  */
-export const keyStateModule = new ContainerModule((bind, _unbind, isBound) => {
+export const keyStateModule = new ContainerModule(({ bind, isBound }) => {
     bind(KeyStateKeyListener).toSelf().inSingletonScope();
     bind(TYPES.KeyListener).toService(KeyStateKeyListener);
     bind(KeyState).toSelf().inSingletonScope();

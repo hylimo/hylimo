@@ -1,7 +1,7 @@
 import type { SModelElementImpl } from "sprotty";
+import { PointerListener } from "sprotty";
 import type { Action } from "sprotty-protocol";
-import { PointerListener } from "../contrib/pointer-tool.js";
-import { inject } from "inversify";
+import { inject, injectable } from "inversify";
 import { TYPES } from "../types.js";
 import type { ToolTypeProvider } from "../toolbox/toolState.js";
 import type { KeyState } from "../key-state/keyState.js";
@@ -9,6 +9,7 @@ import type { KeyState } from "../key-state/keyState.js";
 /**
  * Pointer listener that captures the pointer when the pointer is down on an element
  */
+@injectable()
 export class PointerCapturePointerListener extends PointerListener {
     /**
      * The tool type provider to determine the current tool type

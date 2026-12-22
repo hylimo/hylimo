@@ -5,6 +5,6 @@ import { NoOpBringToFrontCommand } from "./noOpBringToFrontCommand.js";
 /**
  * No-op zorder module
  */
-export const zorderModule = new ContainerModule((bind, _unbind, isBound) => {
+export const zorderModule = new ContainerModule(({ bind, isBound }) => {
     configureCommand({ bind, isBound }, NoOpBringToFrontCommand);
 });

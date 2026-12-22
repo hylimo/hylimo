@@ -6,7 +6,7 @@ import { CursorProvider, UpdateCursorCommand } from "./cursor.js";
 /**
  * Module for global cursor handling
  */
-export const cursorModule = new ContainerModule((bind, _unbind, isBound) => {
+export const cursorModule = new ContainerModule(({ bind, isBound }) => {
     bind(CursorProvider).toSelf().inSingletonScope();
     bind(TYPES.MoveCursorProvider).toService(CursorProvider);
     configureCommand({ bind, isBound }, UpdateCursorCommand);

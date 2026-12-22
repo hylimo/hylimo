@@ -1,4 +1,4 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type { SModelElementImpl } from "sprotty";
 import { findParentByFeature } from "sprotty";
 import type { Action } from "sprotty-protocol";
@@ -26,6 +26,7 @@ import type { ElementFinder } from "../element-finder/elementFinder.js";
 /**
  * Mouse listener for updating the connection creation UI based on mouse movements
  */
+@injectFromBase()
 @injectable()
 export class CreateConnectionMouseListener extends MouseListener {
     /**

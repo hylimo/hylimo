@@ -8,7 +8,7 @@ import { TransactionalAction } from "@hylimo/diagram-protocol";
 /**
  * Transaction module
  */
-export const transactionModule = new ContainerModule((bind, _unbind, isBound) => {
+export const transactionModule = new ContainerModule(({ bind, isBound }) => {
     bind(TransactionIdProvider).toSelf().inSingletonScope();
     bind(TYPES.TransactionIdProvider).toService(TransactionIdProvider);
     bind(TransactionStateProvider).toSelf().inSingletonScope();

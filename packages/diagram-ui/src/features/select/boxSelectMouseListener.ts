@@ -1,4 +1,4 @@
-import { injectable } from "inversify";
+import { injectable, injectFromBase } from "inversify";
 import type { SModelElementImpl } from "sprotty";
 import { isSelected } from "sprotty";
 import type { Action } from "sprotty-protocol";
@@ -14,6 +14,7 @@ import { MouseListener } from "../../base/mouseListener.js";
 /**
  * MouseListener handling box selection
  */
+@injectFromBase()
 @injectable()
 export class BoxSelectMouseListener extends MouseListener implements BoxSelectProvider {
     /**

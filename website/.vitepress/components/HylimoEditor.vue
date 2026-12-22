@@ -25,7 +25,13 @@ import {
     DiagramOpenNotification,
     PublishDocumentRevealNotification
 } from "@hylimo/diagram-protocol";
-import { createContainer, DiagramServerProxy, ResetCanvasBoundsAction, TYPES } from "@hylimo/diagram-ui";
+import {
+    bindDiagramServerProxy,
+    createContainer,
+    DiagramServerProxy,
+    ResetCanvasBoundsAction,
+    TYPES
+} from "@hylimo/diagram-ui";
 import { Root } from "@hylimo/diagram-common";
 import { onMounted } from "vue";
 import { EditorApp, type EditorAppConfig } from "monaco-languageclient/editorApp";
@@ -243,8 +249,7 @@ onMounted(async () => {
     }
 
     const container = createContainer(`sprotty-container-${id.value}`);
-    container.bind(LspDiagramServerProxy).toSelf().inSingletonScope();
-    container.bind(TYPES.ModelSource).toService(LspDiagramServerProxy);
+    bindDiagramServerProxy(container, LspDiagramServerProxy);
     const currentActionDispatcher = container.get<IActionDispatcher>(TYPES.IActionDispatcher);
     actionDispatcher.value = currentActionDispatcher;
     currentActionDispatcher.request(RequestModelAction.create()).then((response) => {

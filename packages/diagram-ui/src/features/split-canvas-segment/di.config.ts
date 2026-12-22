@@ -7,7 +7,7 @@ import { UpdateSplitConnectionPreviewDataCommand } from "./updateSplitConnection
 /**
  * Module for splitting canvas connection segments into two parts using an edit
  */
-export const splitCanvasSegmentModule = new ContainerModule((bind, _unbind, isBound) => {
+export const splitCanvasSegmentModule = new ContainerModule(({ bind, isBound }) => {
     bind(SplitCanvasSegmentMouseListener).toSelf().inSingletonScope();
     bind(TYPES.MouseListener).toService(SplitCanvasSegmentMouseListener);
     configureCommand({ bind, isBound }, UpdateSplitConnectionPreviewDataCommand);

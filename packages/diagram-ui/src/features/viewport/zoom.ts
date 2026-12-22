@@ -1,6 +1,6 @@
 import type { IActionDispatcher, SModelElementImpl, SModelRootImpl } from "sprotty";
 import { findParentByFeature, isViewport, limit, ZoomMouseListener as SprottyZoomMouseListener } from "sprotty";
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type { Action, Viewport } from "sprotty-protocol";
 import bezier from "@mapbox/unitbezier";
 import type { Point } from "@hylimo/diagram-common";
@@ -39,6 +39,7 @@ const WHEEL_ANIMATION_DURATION = 250;
  * Adds animation support when no trackpad is used.
  * Based upon https://github.com/maplibre/maplibre-gl-js/blob/7dff5a6e79cfe64dfed38afc302fb6dc1e52eb19/src/ui/handler/scroll_zoom.ts
  */
+@injectFromBase()
 @injectable()
 export class ZoomMouseListener extends SprottyZoomMouseListener {
     /**

@@ -1,4 +1,4 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, injectFromBase } from "inversify";
 import type { EditSpecificationEntry } from "@hylimo/diagram-common";
 import { EditSpecification, DefaultEditTypes, groupBy, Marker } from "@hylimo/diagram-common";
 import type { SModelElementImpl } from "sprotty";
@@ -57,6 +57,7 @@ const maxResizeScale = 10;
  * - rotating canvas elements
  * - moving axis aligned canvas connection segments
  */
+@injectFromBase()
 @injectable()
 export class MoveEditCanvasContentMouseListener extends MouseListener {
     /**
