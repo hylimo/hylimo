@@ -28,7 +28,7 @@
         "@hylimo/diagram": "^3.0.0-alpha.2",
         "@hylimo/diagram-common": "^3.0.0-alpha.2",
         "@hylimo/diagram-protocol": "^3.0.0-alpha.2",
-        "chevrotain": "^13.5.0",
+        "chevrotain": "^13.7.0",
         "jsonata": "^2.3.3",
         "prettier": "^3.10.3",
         "sprotty-protocol": "^2.0.0",

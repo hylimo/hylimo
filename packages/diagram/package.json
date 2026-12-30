@@ -33,7 +33,7 @@
         "fontkit": "^3.1.1",
         "linebreak": "^2.2.0",
         "p-limit": "^7.3.3",
-        "svgpath": "^2.7.3",
+        "svgpath": "^2.8.0",
         "transformation-matrix": "^3.1.0",
         "uuid": "^14.0.3"
     },
