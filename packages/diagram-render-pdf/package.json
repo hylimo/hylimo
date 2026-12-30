@@ -1,6 +1,6 @@
 {
     "name": "@hylimo/diagram-render-pdf",
-    "version": "3.0.0-alpha.2",
+    "version": "3.0.0",
     "license": "MIT",
     "type": "module",
     "repository": {
@@ -24,8 +24,8 @@
         "build": "tsc"
     },
     "dependencies": {
-        "@hylimo/diagram-common": "^3.0.0-alpha.2",
-        "@hylimo/diagram-render-svg": "^3.0.0-alpha.2",
+        "@hylimo/diagram-common": "^3.0.0",
+        "@hylimo/diagram-render-svg": "^3.0.0",
         "pdfkit": "^0.21.0"
     },
     "devDependencies": {

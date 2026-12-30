@@ -1,6 +1,6 @@
 {
     "name": "hylimo",
-    "version": "3.0.0-alpha.2",
+    "version": "3.0.0",
     "private": true,
     "repository": {
         "type": "git",

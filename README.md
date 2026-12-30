@@ -12,7 +12,7 @@ A deployed web-based version of our editor and documentation can be found at htt
 - programming language features, including custom functions and control-flow constructs
 - styling
 - theming
-- modular approach, with initial support for UML class diagrams
+- modular approach, with support for UML class, component, deployment, use case, activity and sequence diagrams
 
 ## Example diagram
 
@@ -30,7 +30,7 @@ classDiagram {
 }
 ```
 
-## Gettings started
+## Getting started
 
 Setup the project:
 
@@ -38,13 +38,13 @@ Setup the project:
 npm install
 ```
 
-Builing all modules:
+Building all modules:
 
 ```sh
 npm run build
 ```
 
-Depolying the web-based editor:
+Deploying the web-based editor:
 
 ```
 cd website

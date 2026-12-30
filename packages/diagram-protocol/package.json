@@ -1,6 +1,6 @@
 {
     "name": "@hylimo/diagram-protocol",
-    "version": "3.0.0-alpha.2",
+    "version": "3.0.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -24,7 +24,7 @@
         "build": "tsc"
     },
     "dependencies": {
-        "@hylimo/diagram-common": "^3.0.0-alpha.2",
+        "@hylimo/diagram-common": "^3.0.0",
         "sprotty-protocol": "^2.0.0",
         "vscode-languageserver-protocol": "3.18.7"
     }
