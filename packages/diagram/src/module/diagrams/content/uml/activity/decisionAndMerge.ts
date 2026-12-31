@@ -1,4 +1,4 @@
-import { fun, id, object, optional, str } from "@hylimo/core";
+import { fun, id, nameToExpression, object, optional, str } from "@hylimo/core";
 import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
@@ -51,7 +51,7 @@ export const decisionAndMergeModule = ContentModule.create(
                 object([
                     {
                         name: "Decision/Decision",
-                        value: str("decision()")
+                        value: createDynamicToolboxEdit((name) => `${nameToExpression(name("Decision"))} = decision()`)
                     },
                     {
                         name: "Decision/Decision with text",
@@ -85,7 +85,7 @@ export const decisionAndMergeModule = ContentModule.create(
                 object([
                     {
                         name: "Decision/Merge",
-                        value: str("merge()")
+                        value: createDynamicToolboxEdit((name) => `${nameToExpression(name("Merge"))} = merge()`)
                     }
                 ])
             ),
