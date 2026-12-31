@@ -1,5 +1,5 @@
 import { fun, id, listType, object, optional, str, stringType } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -78,19 +78,23 @@ export const objectsModule = ContentModule.create(
                 object([
                     {
                         name: "Object/Object",
-                        value: str('object("Example")')
+                        value: createDynamicToolboxEdit((name) => `object("${name("Example")}")`)
                     },
                     {
                         name: "Object/Object with state",
-                        value: str('object("Example", state = "created")')
+                        value: createDynamicToolboxEdit((name) => `object("${name("Example")}", state = "created")`)
                     },
                     {
                         name: "Object/Data store",
-                        value: str('object("Example", keywords = list("datastore"))')
+                        value: createDynamicToolboxEdit(
+                            (name) => `object("${name("Example")}", keywords = list("datastore"))`
+                        )
                     },
                     {
                         name: "Object/Central buffer",
-                        value: str('object("Example", keywords = list("centralBuffer"))')
+                        value: createDynamicToolboxEdit(
+                            (name) => `object("${name("Example")}", keywords = list("centralBuffer"))`
+                        )
                     }
                 ])
             ),
@@ -137,7 +141,7 @@ export const objectsModule = ContentModule.create(
                 object([
                     {
                         name: "Object/Signal object",
-                        value: str('signalObject("Example")')
+                        value: createDynamicToolboxEdit((name) => `signalObject("${name("Example")}")`)
                     }
                 ])
             )

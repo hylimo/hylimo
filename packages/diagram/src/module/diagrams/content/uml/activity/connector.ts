@@ -1,5 +1,5 @@
 import { fun, id, object, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -43,7 +43,7 @@ export const connectorModule = ContentModule.create(
                 object([
                     {
                         name: "Connector/Connector",
-                        value: str('connector("A")')
+                        value: createDynamicToolboxEdit((name) => `connector("${name("A")}")`)
                     }
                 ])
             ),

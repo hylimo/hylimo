@@ -1,5 +1,5 @@
 import { assign, fun, functionType, id, listType, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -81,14 +81,14 @@ export const subjectModule = ContentModule.create(
                 object([
                     {
                         name: "Subject/Subject",
-                        value: str('subject("Example")')
+                        value: createDynamicToolboxEdit((name) => `subject("${name("Example")}")`)
                     },
                     {
                         name: "Subject/Subject with use case",
-                        value: str(
-                            `
-                                subject("Example") {
-                                    useCase("Example use case")
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                subject("${name("Example")}") {
+                                    useCase("${name("Example use case")}")
                                 }
                             `
                         )

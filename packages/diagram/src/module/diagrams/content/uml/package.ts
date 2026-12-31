@@ -1,5 +1,5 @@
 import { assign, fun, functionType, id, listType, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../base/dslModule.js";
 import { ContentModule } from "../contentModule.js";
 import { stringOrSpanListType } from "../../../base/types.js";
 
@@ -74,7 +74,7 @@ export const packageModule = ContentModule.create(
                 object([
                     {
                         name: "Package/Package",
-                        value: str('package("Example")')
+                        value: createDynamicToolboxEdit((name) => `package("${name("Example")}")`)
                     }
                 ])
             ),

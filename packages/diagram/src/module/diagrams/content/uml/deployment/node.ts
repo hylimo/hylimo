@@ -1,5 +1,5 @@
 import { bool, booleanType, fun, functionType, id, listType, object, optional, or, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -95,18 +95,18 @@ export const nodeModule = ContentModule.create(
                 object([
                     {
                         name: "Node/Node",
-                        value: str('node("Example")')
+                        value: createDynamicToolboxEdit((name) => `node("${name("Example")}")`)
                     },
                     {
                         name: "Node/Node instance",
-                        value: str('node("example", "Example")')
+                        value: createDynamicToolboxEdit((name) => `node("${name("example")}", "Example")`)
                     },
                     {
                         name: "Node/Node with artifact",
-                        value: str(
-                            `
-                                node("Example") {
-                                    artifact("example.jar")
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                node("${name("Example")}") {
+                                    artifact("${name("example.jar")}")
                                 }
                             `
                         )
@@ -157,14 +157,14 @@ export const nodeModule = ContentModule.create(
                 object([
                     {
                         name: "Node/Device",
-                        value: str('device("Example")')
+                        value: createDynamicToolboxEdit((name) => `device("${name("Example")}")`)
                     },
                     {
                         name: "Node/Device with execution environment",
-                        value: str(
-                            `
-                                device("Example") {
-                                    executionEnvironment("Example environment")
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                device("${name("Example")}") {
+                                    executionEnvironment("${name("Example environment")}")
                                 }
                             `
                         )
@@ -215,7 +215,7 @@ export const nodeModule = ContentModule.create(
                 object([
                     {
                         name: "Node/Execution environment",
-                        value: str('executionEnvironment("Example")')
+                        value: createDynamicToolboxEdit((name) => `executionEnvironment("${name("Example")}")`)
                     }
                 ])
             ),

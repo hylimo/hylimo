@@ -1,5 +1,14 @@
-import type { BaseObject, InterpreterContext } from "@hylimo/core";
-import { assertObject, assertString, fun, id, jsFun, SemanticFieldNames } from "@hylimo/core";
+import type { BaseObject, InterpreterContext, LabeledValue } from "@hylimo/core";
+import {
+    assertObject,
+    assertString,
+    ExecutableConstExpression,
+    fun,
+    id,
+    isFunction,
+    jsFun,
+    SemanticFieldNames
+} from "@hylimo/core";
 import { createToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 
@@ -161,6 +170,31 @@ export const classifierModule = ContentModule.create(
 );
 
 /**
+ * Builds the labeled value for a classifier toolbox edit entry (either a static string or a dynamic generator function).
+ *
+ * @param value - The raw toolbox edit entry value from the classifier definition
+ * @param enableDragging - Whether the element should be draggable
+ * @param context - The interpreter context used for creating new string values and evaluating native functions
+ * @returns The labeled value wrapping the toolbox edit string or generator function
+ */
+function createClassifierToolboxEditValue(
+    value: LabeledValue,
+    enableDragging: boolean,
+    context: InterpreterContext
+): LabeledValue {
+    if (isFunction(value.value)) {
+        const editFunction = value.value;
+        return jsFun((args, ctx) => {
+            const scopeArg = { value: new ExecutableConstExpression(args.getField(0, ctx)) };
+            const generatedCode = assertString(editFunction.invoke([scopeArg], ctx, undefined, undefined).value);
+            return ctx.newString(createToolboxEdit(generatedCode, enableDragging));
+        }).evaluate(context);
+    }
+    const edit = createToolboxEdit(assertString(value.value), enableDragging);
+    return { value: context.newString(edit), source: undefined };
+}
+
+/**
  * Registers toolbox edits for a classifier by iterating through the provided toolbox edits
  * and adding them to the canvas add edits under the 'toolbox/' namespace.
  *
@@ -176,20 +210,12 @@ export function registerClassifierToolboxEdits(
     context: InterpreterContext
 ): void {
     assertObject(toolboxEdits!);
+    const canvasAddEdits = scope.getFieldValue("internal", context).getFieldValue("canvasAddEdits", context);
     for (const [key, value] of toolboxEdits!.fields.entries()) {
         if (typeof key !== "string" || key === SemanticFieldNames.PROTO) {
             continue;
         }
-        scope
-            .getFieldValue("internal", context)
-            .getFieldValue("canvasAddEdits", context)
-            .setLocalField(
-                `toolbox/${key}`,
-                {
-                    value: context.newString(createToolboxEdit(assertString(value.value), true)),
-                    source: undefined
-                },
-                context
-            );
+        const editValue = createClassifierToolboxEditValue(value, true, context);
+        canvasAddEdits.setLocalField(`toolbox/${key}`, editValue, context);
     }
 }

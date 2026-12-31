@@ -1,5 +1,5 @@
 import { booleanType, fun, functionType, id, listType, object, optional, or, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -67,13 +67,13 @@ export const deploymentSpecificationModule = ContentModule.create(
                 object([
                     {
                         name: "Artifact/Deployment specification",
-                        value: str('deploymentSpec("Example")')
+                        value: createDynamicToolboxEdit((name) => `deploymentSpec("${name("Example")}")`)
                     },
                     {
                         name: "Artifact/Deployment specification with values",
-                        value: str(
-                            `
-                                deploymentSpec("Example") {
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                deploymentSpec("${name("Example")}") {
                                     values {
                                         deploymentLocation = "/opt/example"
                                         executionLocation = "/opt/example/bin"

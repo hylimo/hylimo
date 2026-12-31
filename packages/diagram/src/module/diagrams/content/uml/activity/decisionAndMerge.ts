@@ -1,5 +1,5 @@
 import { fun, id, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -55,7 +55,7 @@ export const decisionAndMergeModule = ContentModule.create(
                     },
                     {
                         name: "Decision/Decision with text",
-                        value: str('decision("Valid?")')
+                        value: createDynamicToolboxEdit((name) => `decision("${name("Valid?")}")`)
                     }
                 ])
             ),

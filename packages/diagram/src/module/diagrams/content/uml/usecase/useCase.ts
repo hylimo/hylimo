@@ -1,5 +1,5 @@
 import { booleanType, fun, functionType, id, listType, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -67,13 +67,13 @@ export const useCaseModule = ContentModule.create(
                 object([
                     {
                         name: "Use case/Use case",
-                        value: str('useCase("Example")')
+                        value: createDynamicToolboxEdit((name) => `useCase("${name("Example")}")`)
                     },
                     {
                         name: "Use case/Use case with extension points",
-                        value: str(
-                            `
-                                useCase("Example") {
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                useCase("${name("Example")}") {
                                     extensionPoints {
                                         ExampleExtensionPoint
                                     }
@@ -83,7 +83,7 @@ export const useCaseModule = ContentModule.create(
                     },
                     {
                         name: "Use case/Abstract use case",
-                        value: str('useCase("Example", abstract = true)')
+                        value: createDynamicToolboxEdit((name) => `useCase("${name("Example")}", abstract = true)`)
                     }
                 ])
             ),

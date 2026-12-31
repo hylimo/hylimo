@@ -1,5 +1,5 @@
 import { fun, functionType, id, listType, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -46,22 +46,24 @@ export const actionModule = ContentModule.create(
                 object([
                     {
                         name: "Action/Action",
-                        value: str('action("Example")')
+                        value: createDynamicToolboxEdit((name) => `action("${name("Example")}")`)
                     },
                     {
                         name: "Action/Action with pins",
-                        value: str(
-                            `
-                                action("Example") {
-                                    pin(0, "in")
-                                    pin(0.5, "out")
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                action("${name("Example")}") {
+                                    pin(0, "${name("in")}")
+                                    pin(0.5, "${name("out")}")
                                 }
                             `
                         )
                     },
                     {
                         name: "Action/Action with keyword",
-                        value: str('action("Example", keywords = list("subactivity"))')
+                        value: createDynamicToolboxEdit(
+                            (name) => `action("${name("Example")}", keywords = list("subactivity"))`
+                        )
                     }
                 ])
             ),
