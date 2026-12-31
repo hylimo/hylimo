@@ -1,8 +1,9 @@
 import { CanvasConnection, CanvasElement, DefaultEditTypes } from "@hylimo/diagram-common";
 import { ContentModule } from "../contentModule.js";
 import type { BaseObject, InterpreterContext } from "@hylimo/core";
-import { fun, id, isNull, jsFun } from "@hylimo/core";
+import { assertIndex, ExecutableNativeExpression, fun, id, isNull, jsFun } from "@hylimo/core";
 import { SCOPE } from "../../../base/dslModule.js";
+import { emitScopeRegistrationWarnings, recordDuplicateRegistration, recordNewRegistration } from "./scopeWarnings.js";
 
 /**
  * Reads a numeric field of a canvas scope.
@@ -189,15 +190,22 @@ export const canvasContentModule = ContentModule.create(
             .field("internal")
             .assignField(
                 "registerInDiagramScope",
-                fun(
-                    `
-                        (name, value) = args
-                        isNew = scope[name] == null
-                        if(isNew) {
-                            scope[name] = value
+                jsFun(
+                    (args, context) => {
+                        const nameArg = args.getField(0, context);
+                        const name = assertIndex(nameArg.value);
+                        const value = args.getField(1, context);
+                        const scope = context.getField(SCOPE);
+                        const existing = scope.getFieldValue(name, context);
+                        const isNew = existing.isNull;
+                        if (isNew) {
+                            scope.setField(name, value, context);
+                            recordNewRegistration(name, value.value, nameArg.source, context);
+                        } else {
+                            recordDuplicateRegistration(name, value.value, existing, nameArg.source, context);
                         }
-                        isNew
-                    `,
+                        return context.newBoolean(isNew);
+                    },
                     {
                         docs: "Registers a value in the diagram scope if it is not already present",
                         params: [
@@ -213,14 +221,20 @@ export const canvasContentModule = ContentModule.create(
             .assignField(
                 "registerCanvasContentEditExpressions",
                 fun(
-                    `
-                        scope.forEach {
-                            (value, key) = args
-                            if ((value != null) && ((value.type == "${CanvasElement.TYPE}") || (value.type == "${CanvasConnection.TYPE}"))) {
-                                value.editExpression = nameToExpression(key)
+                    [
+                        `
+                            scope.forEach {
+                                (value, key) = args
+                                if ((value != null) && ((value.type == "${CanvasElement.TYPE}") || (value.type == "${CanvasConnection.TYPE}"))) {
+                                    value.editExpression = nameToExpression(key)
+                                }
                             }
-                        }
-                    `,
+                        `,
+                        new ExecutableNativeExpression((context) => {
+                            emitScopeRegistrationWarnings(context);
+                            return { value: context.null, source: undefined };
+                        })
+                    ],
                     {
                         docs: "Iterates over scope and assigns the edit expressions to all found canvas elements",
                         params: [],

@@ -1,4 +1,4 @@
-import type { FullObject, InterpreterContext } from "@hylimo/core";
+import type { FullObject, InterpreterContext, Range } from "@hylimo/core";
 import { nativeToList } from "@hylimo/core";
 import type { Size, Stroke, FontFamilyConfig, FontData, DiagramConfig } from "@hylimo/diagram-common";
 import { Point, Canvas } from "@hylimo/diagram-common";
@@ -136,6 +136,20 @@ interface DividerGeometryKey {
 }
 
 /**
+ * Non-fatal warning produced during diagram evaluation or layouting
+ */
+export interface RenderWarning {
+    /**
+     * Human-readable warning message
+     */
+    message: string;
+    /**
+     * Optional source range [start, end] in the diagram source code
+     */
+    range?: Range;
+}
+
+/**
  * The root element of the layout with the layout
  */
 export class LayoutWithRoot {
@@ -145,11 +159,13 @@ export class LayoutWithRoot {
      * @param root - The root element of the layout
      * @param layout - The layout
      * @param fontFamilies - The fonts root uses
+     * @param warnings - Non-fatal warnings produced while building the diagram
      */
     constructor(
         public readonly root: LayoutElement,
         public readonly layout: Layout,
-        public readonly fontFamilies: FontFamilyConfig[]
+        public readonly fontFamilies: FontFamilyConfig[],
+        public readonly warnings: RenderWarning[] = []
     ) {}
 }
 
@@ -218,18 +234,20 @@ export class LayoutEngine {
      * @param styles the styles to use
      * @param fonts the fonts to use
      * @param context the context to use
+     * @param warnings non-fatal warnings produced while building the diagram
      * @returns the layout with the LayoutElement created for {@link element}
      */
     createLayout(
         element: FullObject,
         styles: FullObject,
         fonts: FullObject,
-        context: InterpreterContext
+        context: InterpreterContext,
+        warnings: RenderWarning[] = []
     ): LayoutWithRoot {
         const nativeFonts = nativeToList(fonts.toNative());
         const layout = new Layout(this, styles, new FontCollection(), nativeFonts[0].fontFamily, context);
         const layoutElement = layout.create(element, undefined);
-        return new LayoutWithRoot(layoutElement, layout, nativeFonts);
+        return new LayoutWithRoot(layoutElement, layout, nativeFonts, warnings);
     }
 
     /**
