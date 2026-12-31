@@ -130,6 +130,7 @@ onMounted(async () => {
         editorOptions: {
             language,
             fixedOverflowWidgets: true,
+            useShadowDOM: false,
             hover: {
                 above: false
             },

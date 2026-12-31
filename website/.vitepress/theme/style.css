@@ -216,6 +216,19 @@ html {
 
 /* Monaco fixes */
 
+/* Shadows used by Monaco widgets, which Monaco only defines for the full workbench */
+.monaco-editor,
+.monaco-component {
+    --vscode-shadow-md: 0 0 6px rgba(0, 0, 0, 0.08);
+    --vscode-shadow-lg: 0 0 12px rgba(0, 0, 0, 0.14);
+    --vscode-shadow-xl: 0 0 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Monaco resets all properties of fixed context views, including the border radius which its shadow follows */
+.context-view.fixed.monaco-menu-container {
+    border-radius: var(--vscode-cornerRadius-large);
+}
+
 .monaco-editor :focus-visible {
     outline: 1px solid var(--vscode-focusBorder);
 }

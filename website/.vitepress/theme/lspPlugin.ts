@@ -33,6 +33,13 @@ import { useData } from "vitepress";
 import { useLocalStorage, watchThrottled } from "@vueuse/core";
 import { languageServerConfigKey, languageClientKey, diagramIdProviderKey } from "./injectionKeys";
 import { LogLevel } from "@codingame/monaco-vscode-api";
+import { registerThemingParticipant } from "@codingame/monaco-vscode-api/vscode/vs/platform/theme/common/themeService";
+import {
+    asCssVariableName,
+    getSizeRegistry,
+    sizeValueToCss
+} from "@codingame/monaco-vscode-api/vscode/vs/platform/theme/common/sizeUtils";
+import "@codingame/monaco-vscode-api/vscode/vs/platform/theme/common/sizes/baseSizes";
 import {
     getEnhancedMonacoEnvironment,
     MonacoVscodeApiWrapper,
@@ -163,6 +170,21 @@ export const lspPlugin: Plugin = {
 };
 
 /**
+ * Adds the CSS variables for all sizes known to Monaco (e.g. border widths and corner radii) to its theme.
+ * Monaco widgets rely on these, but the standalone theme service only defines the variables for colors.
+ */
+function registerSizeVariables(): void {
+    registerThemingParticipant((theme, collector) => {
+        const registry = getSizeRegistry();
+        const variables = registry.getSizes().flatMap(({ id }) => {
+            const size = registry.resolveDefaultSize(id, theme);
+            return size ? [`${asCssVariableName(id)}: ${sizeValueToCss(size)};`] : [];
+        });
+        collector.addRule(`.monaco-editor, .monaco-component { ${variables.join(" ")} }`);
+    });
+}
+
+/**
  * Sets up the language client for the SyncScript language.
  *
  * @param isDark whether the theme is dark
@@ -201,6 +223,7 @@ async function setupLanguageClient(isDark: boolean) {
             };
         }
     };
+    registerSizeVariables();
     const vscodeApi = new MonacoVscodeApiWrapper(vscodeApiConfig);
     await vscodeApi.start();
 

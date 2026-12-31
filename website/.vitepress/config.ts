@@ -1,4 +1,4 @@
-import { defineConfig } from "vitepress";
+import { defineConfig, postcssIsolateStyles } from "vitepress";
 import markdown from "./theme/markdown.js";
 import { withPwa } from "@vite-pwa/vitepress";
 
@@ -108,6 +108,12 @@ export default withPwa(
             },
             server: {
                 host: "127.0.0.1"
+            },
+            css: {
+                postcss: {
+                    /* Prevents the styles for documentation content from leaking into elements with the class vp-raw */
+                    plugins: [postcssIsolateStyles({ includeFiles: [/vp-doc\.css/] })]
+                }
             }
         },
         vue: {

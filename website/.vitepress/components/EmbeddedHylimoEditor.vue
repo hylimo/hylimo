@@ -1,5 +1,5 @@
 <template>
-    <div ref="wrapper" class="wrapper">
+    <div ref="wrapper" class="wrapper vp-raw">
         <HylimoEditor class="editor" :model-value="decodeURIComponent(code)" horizontal />
         <div class="hint" :class="{ visible: hintVisible }" aria-hidden="true">
             <span class="hint-text">{{ hintText }}</span>
