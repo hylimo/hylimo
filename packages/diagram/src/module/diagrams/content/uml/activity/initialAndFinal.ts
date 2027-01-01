@@ -1,5 +1,5 @@
 import { fun, id, object, optional, str, stringType } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 
 /**
@@ -74,7 +74,7 @@ export const initialAndFinalModule = ContentModule.create(
                 object([
                     {
                         name: "Start/Start",
-                        value: str("start()")
+                        value: createDynamicToolboxEdit((name) => `start("${name("Start")}")`)
                     }
                 ])
             ),
@@ -104,7 +104,7 @@ export const initialAndFinalModule = ContentModule.create(
                 object([
                     {
                         name: "Start/Stop",
-                        value: str("stop()")
+                        value: createDynamicToolboxEdit((name) => `stop("${name("Stop")}")`)
                     }
                 ])
             ),
@@ -134,7 +134,7 @@ export const initialAndFinalModule = ContentModule.create(
                 object([
                     {
                         name: "Start/End",
-                        value: str("end()")
+                        value: createDynamicToolboxEdit((name) => `end("${name("End")}")`)
                     }
                 ])
             ),

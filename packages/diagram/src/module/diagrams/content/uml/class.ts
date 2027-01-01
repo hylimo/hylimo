@@ -1,5 +1,5 @@
 import { booleanType, fun, functionType, id, listType, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../base/dslModule.js";
 import { ContentModule } from "../contentModule.js";
 import { stringOrSpanListType } from "../../../base/types.js";
 
@@ -55,17 +55,17 @@ export const classModule = ContentModule.create(
                 object([
                     {
                         name: "Class/Class",
-                        value: str('class("Example")')
+                        value: createDynamicToolboxEdit((name) => `class("${name("Example")}")`)
                     },
                     {
                         name: "Class/Abstract class",
-                        value: str('class("Example", abstract = true)')
+                        value: createDynamicToolboxEdit((name) => `class("${name("Example")}", abstract = true)`)
                     },
                     {
                         name: "Class/Class with properties",
-                        value: str(
-                            `
-                                class("Example") {
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                class("${name("Example")}") {
                                     public {
                                         name : string
                                     }
@@ -78,26 +78,26 @@ export const classModule = ContentModule.create(
                     },
                     {
                         name: "Class/Nested class",
-                        value: str(
-                            `
-                                class("Example") {
-                                    class("Inner")
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                class("${name("Example")}") {
+                                    class("${name("Inner")}")
                                 }
                             `
                         )
                     },
                     {
                         name: "Class/Nested class with properties",
-                        value: str(
-                            `
-                                class("Example") {
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                class("${name("Example")}") {
 
                                     public {
                                         name : string
                                         test() : void
                                     }
                                     
-                                    class("Inner")
+                                    class("${name("Inner")}")
                                 }
                             `
                         )

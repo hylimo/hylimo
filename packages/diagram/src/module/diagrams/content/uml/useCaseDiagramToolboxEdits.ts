@@ -11,11 +11,11 @@ export const useCaseDiagramToolboxEditsModule = ContentModule.create(
     [
         createToolboxEditExpression(
             "Subject/Subject with use cases",
-            `
-                subject("Example") {
-                    useCase("Example use case")
+            (name) => `
+                subject("${name("Example")}") {
+                    useCase("${name("Example use case")}")
 
-                    useCase("Another use case") layout {
+                    useCase("${name("Another use case")}") layout {
                         pos = apos(0, 150)
                     }
                 }

@@ -1,5 +1,5 @@
 import { booleanType, fun, functionType, id, listType, object, optional, or, str } from "@hylimo/core";
-import { SCOPE } from "../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../base/dslModule.js";
 import { ContentModule } from "../contentModule.js";
 import { stringOrSpanListType } from "../../../base/types.js";
 
@@ -61,13 +61,13 @@ export const interfaceModule = ContentModule.create(
                 object([
                     {
                         name: "Interface/Interface",
-                        value: str('interface("Example")')
+                        value: createDynamicToolboxEdit((name) => `interface("${name("Example")}")`)
                     },
                     {
                         name: "Interface/Interface with properties",
-                        value: str(
-                            `
-                                interface("Example") {
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                interface("${name("Example")}") {
                                     public {
                                         name : string
                                     }

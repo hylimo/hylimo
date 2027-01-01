@@ -16,6 +16,7 @@ import {
     str,
     toExecutable
 } from "@hylimo/core";
+import type { RenderWarning } from "./layout/engine/layoutEngine.js";
 import { LayoutEngine, LayoutWithRoot } from "./layout/engine/layoutEngine.js";
 import type { DiagramConfig } from "@hylimo/diagram-common";
 import type { LayoutedDiagram } from "./layout/diagramLayoutResult.js";
@@ -44,6 +45,10 @@ export interface RenderResult {
      */
     errors: RenderErrors;
     /**
+     * Non-fatal warnings produced during rendering
+     */
+    warnings: RenderWarning[];
+    /**
      * The final layouted diagram
      */
     layoutedDiagram?: LayoutedDiagram;
@@ -60,6 +65,10 @@ export interface RenderResultBase<T, E extends object> {
      * All errors combined
      */
     errors: RenderErrors | (RenderErrors & E);
+    /**
+     * Non-fatal warnings produced during rendering
+     */
+    warnings?: RenderWarning[];
     /**
      * The result, if present
      */
@@ -110,18 +119,21 @@ export class DiagramEngine {
             try {
                 return {
                     errors: this.generateErrors({}),
+                    warnings: layoutWithRoot.warnings,
                     result: await this.layoutEngine.layout(layoutWithRoot, config, predictionMode)
                 };
             } catch (e) {
                 return {
                     errors: this.generateErrors({
                         layoutErrors: [e as Error]
-                    })
+                    }),
+                    warnings: layoutWithRoot.warnings
                 };
             }
         });
         return {
             errors: result.errors,
+            warnings: result.warnings ?? [],
             layoutedDiagram: result.result
         };
     }

@@ -3,6 +3,7 @@ import type {
     ExecutableExpression,
     ExecutableListEntry,
     FullObject,
+    InterpreterContext,
     InterpreterModule
 } from "@hylimo/core";
 import {
@@ -36,8 +37,38 @@ import { ContentCardinality } from "../../layout/layoutElement.js";
 import { layouts } from "../../layout/layouts.js";
 import { elementType } from "./types.js";
 import { DiagramModuleNames } from "../diagramModuleNames.js";
-import type { LayoutEngine } from "../../layout/engine/layoutEngine.js";
+import type { LayoutEngine, RenderWarning } from "../../layout/engine/layoutEngine.js";
 import { Canvas } from "@hylimo/diagram-common";
+
+/**
+ * Module-value key used to store non-fatal render warnings collected during an interpreter run
+ */
+const WARNINGS_KEY = "warnings";
+
+/**
+ * Records a non-fatal render warning for the current interpreter execution.
+ *
+ * @param context the interpreter context for the current run
+ * @param warning the warning to record
+ */
+export function addRenderWarning(context: InterpreterContext, warning: RenderWarning): void {
+    let warnings = context.getModuleValue(DiagramModuleNames.DIAGRAM, WARNINGS_KEY) as RenderWarning[] | undefined;
+    if (warnings == undefined) {
+        warnings = [];
+        context.setModuleValue(DiagramModuleNames.DIAGRAM, WARNINGS_KEY, warnings);
+    }
+    warnings.push(warning);
+}
+
+/**
+ * Retrieves all render warnings recorded during the current interpreter execution.
+ *
+ * @param context the interpreter context for the current run
+ * @returns the recorded warnings (empty array if none)
+ */
+function getRenderWarnings(context: InterpreterContext): RenderWarning[] {
+    return (context.getModuleValue(DiagramModuleNames.DIAGRAM, WARNINGS_KEY) as RenderWarning[] | undefined) ?? [];
+}
 
 /**
  * Type for unset, default style values
@@ -532,7 +563,8 @@ export class DiagramModule implements InterpreterModule {
                         args.getField(0, context).value as FullObject,
                         args.getField(1, context).value as FullObject,
                         args.getField(2, context).value as FullObject,
-                        context
+                        context,
+                        getRenderWarnings(context)
                     );
                     return context.newWrapperObject(layoutWithRoot, new Map());
                 },

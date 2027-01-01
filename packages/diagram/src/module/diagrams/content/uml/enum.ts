@@ -1,5 +1,5 @@
 import { booleanType, fun, functionType, id, listType, object, optional, or, str } from "@hylimo/core";
-import { SCOPE } from "../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../base/dslModule.js";
 import { ContentModule } from "../contentModule.js";
 import { stringOrSpanListType } from "../../../base/types.js";
 
@@ -63,13 +63,13 @@ export const enumModule = ContentModule.create(
                 object([
                     {
                         name: "Enum/Enum",
-                        value: str('enum("Example")')
+                        value: createDynamicToolboxEdit((name) => `enum("${name("Example")}")`)
                     },
                     {
                         name: "Enum/Enum with entries",
-                        value: str(
-                            `
-                                enum("Example") {
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                enum("${name("Example")}") {
                                     entries {
                                         A
                                         B

@@ -1,5 +1,5 @@
 import { fun, id, listType, object, optional, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -47,7 +47,7 @@ export const signalsModule = ContentModule.create(
                 object([
                     {
                         name: "Signal/Send signal",
-                        value: str('sendSignal("Example")')
+                        value: createDynamicToolboxEdit((name) => `sendSignal("${name("Example")}")`)
                     }
                 ])
             ),
@@ -74,7 +74,7 @@ export const signalsModule = ContentModule.create(
                 object([
                     {
                         name: "Signal/Accept event",
-                        value: str('acceptEvent("Example")')
+                        value: createDynamicToolboxEdit((name) => `acceptEvent("${name("Example")}")`)
                     }
                 ])
             )

@@ -1,5 +1,5 @@
 import { booleanType, fun, id, object, optional, str, stringType } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 
 /**
@@ -58,11 +58,11 @@ export const forkAndJoinModule = ContentModule.create(
                 object([
                     {
                         name: "Fork/Fork",
-                        value: str("fork()")
+                        value: createDynamicToolboxEdit((name) => `fork("${name("Fork")}")`)
                     },
                     {
                         name: "Fork/Vertical fork",
-                        value: str("fork(vertical = true)")
+                        value: createDynamicToolboxEdit((name) => `fork("${name("Fork")}", vertical = true)`)
                     }
                 ])
             ),
@@ -97,11 +97,11 @@ export const forkAndJoinModule = ContentModule.create(
                 object([
                     {
                         name: "Fork/Join",
-                        value: str("join()")
+                        value: createDynamicToolboxEdit((name) => `join("${name("Join")}")`)
                     },
                     {
                         name: "Fork/Vertical join",
-                        value: str("join(vertical = true)")
+                        value: createDynamicToolboxEdit((name) => `join("${name("Join")}", vertical = true)`)
                     }
                 ])
             ),

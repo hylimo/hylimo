@@ -11,19 +11,19 @@ export const deploymentDiagramToolboxEditsModule = ContentModule.create(
     [
         createToolboxEditExpression(
             "Node/Device with deployed artifact",
-            `
-                device("Example") {
-                    executionEnvironment("Example environment") {
-                        artifact("example.jar")
+            (name) => `
+                device("${name("Example")}") {
+                    executionEnvironment("${name("Example environment")}") {
+                        artifact("${name("example.jar")}")
                     }
                 }
             `
         ),
         createToolboxEditExpression(
             "Node/Node with deployed component",
-            `
-                node("Example") {
-                    component("Examplecomponent")
+            (name) => `
+                node("${name("Example")}") {
+                    component("${name("Examplecomponent")}")
                 }
             `
         )

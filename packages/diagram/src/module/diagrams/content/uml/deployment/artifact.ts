@@ -1,5 +1,5 @@
 import { bool, booleanType, fun, functionType, id, listType, object, optional, or, str } from "@hylimo/core";
-import { SCOPE } from "../../../../base/dslModule.js";
+import { createDynamicToolboxEdit, SCOPE } from "../../../../base/dslModule.js";
 import { ContentModule } from "../../contentModule.js";
 import { stringOrSpanListType } from "../../../../base/types.js";
 
@@ -85,11 +85,11 @@ export const artifactModule = ContentModule.create(
                 object([
                     {
                         name: "Artifact/Artifact",
-                        value: str('artifact("example.jar")')
+                        value: createDynamicToolboxEdit((name) => `artifact("${name("example.jar")}")`)
                     },
                     {
                         name: "Artifact/Artifact instance",
-                        value: str('artifact("example.jar", "Example")')
+                        value: createDynamicToolboxEdit((name) => `artifact("${name("example.jar")}", "Example")`)
                     }
                 ])
             )

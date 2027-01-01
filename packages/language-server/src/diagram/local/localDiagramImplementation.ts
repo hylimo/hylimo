@@ -1,4 +1,4 @@
-import type { LayoutedDiagram, RenderErrors } from "@hylimo/diagram";
+import type { LayoutedDiagram, RenderErrors, RenderWarning } from "@hylimo/diagram";
 import type { CompletionItem, Position } from "vscode-languageserver";
 import { Diagnostic, DiagnosticSeverity, uinteger, Range, TextEdit } from "vscode-languageserver";
 import { TextDocument } from "vscode-languageserver-textdocument";
@@ -41,6 +41,7 @@ export class LocalDiagramImplementation extends DiagramImplementation {
         diagnostics.push(...errors.parserErrors.map(this.convertParserError.bind(this)));
         diagnostics.push(...errors.interpreterErrors.map(this.convertInterpretationError.bind(this)));
         diagnostics.push(...errors.layoutErrors.map(this.convertLayoutError.bind(this)));
+        diagnostics.push(...renderResult.warnings.map(this.convertWarning.bind(this)));
         return {
             diagnostics,
             rootElement: renderResult.layoutedDiagram?.rootElement
@@ -115,6 +116,22 @@ export class LocalDiagramImplementation extends DiagramImplementation {
             range: Range.create(0, 0, uinteger.MAX_VALUE, uinteger.MAX_VALUE),
             message: `Error during layouting: ${error.message}`
         };
+    }
+
+    /**
+     * Converts a render warning to a diagnostic item
+     *
+     * @param warning the render warning to convert
+     * @returns the created diagnostic item
+     */
+    private convertWarning(warning: RenderWarning): Diagnostic {
+        let location: Range;
+        if (warning.range != undefined) {
+            location = this.convertRange(warning.range);
+        } else {
+            location = Range.create(0, 0, uinteger.MAX_VALUE, uinteger.MAX_VALUE);
+        }
+        return Diagnostic.create(location, warning.message, DiagnosticSeverity.Warning);
     }
 
     override async generateCompletionItems(

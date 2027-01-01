@@ -1,5 +1,9 @@
 import { bool, booleanType, fun, functionType, id, listType, object, optional, or, str } from "@hylimo/core";
-import { PREDICTION_STYLE_CLASS_ASSIGNMENT_EXPRESSION, SCOPE } from "../../../base/dslModule.js";
+import {
+    createDynamicToolboxEdit,
+    PREDICTION_STYLE_CLASS_ASSIGNMENT_EXPRESSION,
+    SCOPE
+} from "../../../base/dslModule.js";
 import { ContentModule } from "../contentModule.js";
 import { stringOrSpanListType } from "../../../base/types.js";
 
@@ -70,38 +74,38 @@ export const componentModule = ContentModule.create(
                 object([
                     {
                         name: "Component/Component",
-                        value: str('component("Example")')
+                        value: createDynamicToolboxEdit((name) => `component("${name("Example")}")`)
                     },
                     {
                         name: "Component/Abstract component",
-                        value: str('component("Example", abstract = true)')
+                        value: createDynamicToolboxEdit((name) => `component("${name("Example")}", abstract = true)`)
                     },
                     {
                         name: "Component/Nested component",
-                        value: str(
-                            `
-                                component("Example") {
-                                    component("Inner")
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                component("${name("Example")}") {
+                                    component("${name("Inner")}")
                                 }
                             `
                         )
                     },
                     {
                         name: "Component/Component with provided interface",
-                        value: str(
-                            `
-                                component("Example") {
-                                    provides("API")' & ${PREDICTION_STYLE_CLASS_ASSIGNMENT_EXPRESSION} & '
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                component("${name("Example")}") {
+                                    provides("${name("API")}")' & ${PREDICTION_STYLE_CLASS_ASSIGNMENT_EXPRESSION} & '
                                 }
                             `
                         )
                     },
                     {
                         name: "Component/Component with required interface",
-                        value: str(
-                            `
-                                component("Example") {
-                                    requires("API")' & ${PREDICTION_STYLE_CLASS_ASSIGNMENT_EXPRESSION} & '
+                        value: createDynamicToolboxEdit(
+                            (name) => `
+                                component("${name("Example")}") {
+                                    requires("${name("API")}")' & ${PREDICTION_STYLE_CLASS_ASSIGNMENT_EXPRESSION} & '
                                 }
                             `
                         )

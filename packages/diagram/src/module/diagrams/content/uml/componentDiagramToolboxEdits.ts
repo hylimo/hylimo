@@ -11,9 +11,9 @@ export const componentDiagramToolboxEditsModule = ContentModule.create(
     [
         createToolboxEditExpression(
             "Package/Package with component",
-            `
-                package("Example") {
-                    component("Examplecomponent")
+            (name) => `
+                package("${name("Example")}") {
+                    component("${name("Examplecomponent")}")
                 }
             `
         )
